@@ -1,0 +1,48 @@
+{
+  "totalCount": 8,
+  "count": 8,
+  "models": [
+    {
+      "id": "AC",
+      "tr_title": "Apt C&C",
+      "en_title": "APT C&C"
+    },
+    {
+      "id": "BC",
+      "tr_title": "Botnet C&C",
+      "en_title": "Botnet C&C"
+    },
+    {
+      "id": "EK",
+      "tr_title": "Exploit Kit",
+      "en_title": "Exploit Kit"
+    },
+    {
+      "id": "MC",
+      "tr_title": "Mobil C&C",
+      "en_title": "Mobile C&C"
+    },
+    {
+      "id": "MF",
+      "tr_title": "Zararlı Dosya İndirme",
+      "en_title": "Malware Download"
+    },
+    {
+      "id": "MM",
+      "tr_title": "Mining Zararlısı",
+      "en_title": "Mining Malware"
+    },
+    {
+      "id": "OT",
+      "tr_title": "Diğer",
+      "en_title": "Other"
+    },
+    {
+      "id": "PH",
+      "tr_title": "Oltalama",
+      "en_title": "Phishing"
+    }
+  ],
+  "page": 0,
+  "pageCount": 1
+}

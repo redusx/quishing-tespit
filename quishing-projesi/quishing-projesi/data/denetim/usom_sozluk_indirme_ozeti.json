@@ -1,0 +1,26 @@
+{
+  "indirme_zamani": "2026-11-18T23:27:34",
+  "sonuclar": [
+    {
+      "endpoint": "kategori_sozlugu",
+      "durum": "Başarılı",
+      "http_status": 200,
+      "kayit_sayisi": 7,
+      "dosya": "C:\\Users\\Mahmut\\Desktop\\quishing-projesi\\quishing-projesi\\data\\denetim\\usom_kategori_sozlugu.json"
+    },
+    {
+      "endpoint": "baglanti_turu_sozlugu",
+      "durum": "Başarılı",
+      "http_status": 200,
+      "kayit_sayisi": 8,
+      "dosya": "C:\\Users\\Mahmut\\Desktop\\quishing-projesi\\quishing-projesi\\data\\denetim\\usom_baglanti_turu_sozlugu.json"
+    },
+    {
+      "endpoint": "kaynak_sozlugu",
+      "durum": "Başarılı",
+      "http_status": 200,
+      "kayit_sayisi": 5,
+      "dosya": "C:\\Users\\Mahmut\\Desktop\\quishing-projesi\\quishing-projesi\\data\\denetim\\usom_kaynak_sozlugu.json"
+    }
+  ]
+}

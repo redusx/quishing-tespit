@@ -1,0 +1,14 @@
+RESMİ SİBER GÜVENLİK BAŞKANLIĞI API KARŞILAŞTIRMA ÖZETİ
+Aday CSV: C:\Users\Mahmut\Desktop\quishing-projesi\quishing-projesi\data\processed\turkiye_test_adaylari_yapisi_duzeltilmis.csv
+Aday satırı: 13645
+Benzersiz aday alan adı: 12581
+API type=domain toplam kaydı: 480373
+API taranan sayfa: 49
+Eşleşen benzersiz aday alan adı: 12102
+Eşleşen API kayıt satırı: 12104
+Eşleşmeyen benzersiz aday alan adı: 479
+
+ÖNEMLİ: API eşleşmesi, alan adının resmî zararlı adres listesinde bulunduğunu gösterir.
+Bu betik model etiketi üretmez ve ana veri setini değiştirmez.
+desc ve connectiontype kodları ayrı alanlardır; anlamları sözlük uç noktalarından
+doğrulanmadan bu kodlardan otomatik etiket türetilmemelidir.

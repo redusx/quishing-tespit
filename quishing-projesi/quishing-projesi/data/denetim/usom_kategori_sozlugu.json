@@ -1,0 +1,57 @@
+{
+  "totalCount": 7,
+  "count": 7,
+  "models": [
+    {
+      "id": "PH",
+      "tr_title": "Oltalama",
+      "en_title": "Phishing",
+      "tr_desc": "Finans sektörünün dışındaki sosyal mühendislik saldırılarına yönelik zararlı alan adı, IP adresi veya bağlantıların bulunduğu kategoridir.",
+      "en_desc": ""
+    },
+    {
+      "id": "MD",
+      "tr_title": "Zararlı Yazılım Barındıran / Yayan Alan Adı",
+      "en_title": "Malware Distribution Domain",
+      "tr_desc": "Zararlı yazılımların çalışması için bir bölümünün veya tamamının indirildiği alan adlarına ait kategoridir.",
+      "en_desc": ""
+    },
+    {
+      "id": "MI",
+      "tr_title": "Zararlı Yazılım Barındıran / Yayan IP",
+      "en_title": "Malware Distribution IP",
+      "tr_desc": "Zararlı yazılımların çalışması için bir bölümünün veya tamamının indirildiği IP adreslerine ait kategoridir.",
+      "en_desc": ""
+    },
+    {
+      "id": "MU",
+      "tr_title": "Zararlı Yazılım Barındıran / Yayan URL",
+      "en_title": "Malware Distribution URL",
+      "tr_desc": "Zararlı yazılımların çalışması için bir bölümünün veya tamamının indirildiği bağlatılara ait kategoridir.",
+      "en_desc": ""
+    },
+    {
+      "id": "MC",
+      "tr_title": "Zararlı Yazılım - Komuta Kontrol Merkezi",
+      "en_title": "Malware Command Center",
+      "tr_desc": "Zararlı işlemler için kullanılan alan adı, IP adresi veya bağlantıların bulunduğu kategoridir.",
+      "en_desc": ""
+    },
+    {
+      "id": "BP",
+      "tr_title": "Bankacılık - Oltalama",
+      "en_title": "Financial Phishing",
+      "tr_desc": "Finans sektörüne özel olarak gerçekleştirilen sosyal mühendislik saldırılarına yönelik zararlı alan adı, IP adresi veya bağlantıların bulunduğu kategoridir.",
+      "en_desc": ""
+    },
+    {
+      "id": "CA",
+      "tr_title": "Siber Saldırı (Port Tarama, Kaba Kuvvet vb.)",
+      "en_title": "Cyber Attack (Port Scan, Brute Force etc.)",
+      "tr_desc": "Düzenli olarak zararlı aktivitelerin gerçekleştiren alan adı, IP adresi veya bağlantıların bulunduğu kategoridir.",
+      "en_desc": ""
+    }
+  ],
+  "page": 0,
+  "pageCount": 1
+}

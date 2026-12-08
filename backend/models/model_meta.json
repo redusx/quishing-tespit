@@ -1,0 +1,9 @@
+{
+  "model_name": "V8 Metin Modeli (TF-IDF + Logistic Regression)",
+  "model_version": "8.0",
+  "feature_names": ["host_text", "route_text"],
+  "threshold": 0.35,
+  "uncertain_band": [0.20, 0.35],
+  "positive_label": 1,
+  "explanation": "none"
+}

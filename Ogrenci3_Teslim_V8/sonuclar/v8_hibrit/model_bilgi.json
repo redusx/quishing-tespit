@@ -1,0 +1,11 @@
+{
+  "records": 41849,
+  "excluded_records": 1,
+  "low_threshold": 0.2,
+  "high_threshold": 0.35,
+  "sklearn": "1.6.1",
+  "python": "3.9.6",
+  "training_sha256": "466e679afc941ea46dff7e19edf28f23e3ba15d5b0254be5c762b263205be979",
+  "deployment_ready": false,
+  "score_calibrated": false
+}

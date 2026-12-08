@@ -1,0 +1,29 @@
+TÜRKİYE USOM İKİ SEVİYELİ EŞLEŞME RAPORU
+================================================
+
+                                               metrik  deger
+                     Özellik dosyasındaki aday satırı  13645
+                               Benzersiz tam alan adı  13645
+                                USOM API kayıt satırı  12104
+                     USOM API benzersiz aday alan adı  12102
+                     Tam alan adı eşleşen aday satırı  12102
+        Yalnızca kayıtlı alan adı eşleşen aday satırı    967
+    Kayıtlı alan adı düzeyinde eşleşmeyen aday satırı    576
+Kayıtlı alan adı düzeyinde eşleşen toplam aday satırı  13069
+                              Etiketi boş aday satırı  13645
+
+GRUP DAĞILIMI
+                         eslesme_sinifi  aday_satiri  yuzde
+             1 - Tam alan adı eşleşmesi        12102  88.69
+2 - Yalnızca kayıtlı alan adı eşleşmesi          967   7.09
+     3 - Kayıtlı alan adı eşleşmesi yok          576   4.22
+
+METODOLOJİ
+- Tam eşleşme: özellik dosyasındaki url_norm ile API dosyasındaki aday_alan_adi karşılaştırılmıştır.
+- Kayıtlı alan adı eşleşmesi: kayitli_alan_adi_norm ile API aday_alan_adi karşılaştırılmıştır.
+- Gruplar birbirini dışlar: tam eşleşenler ikinci gruba tekrar yazılmaz.
+- Yalnızca kayıtlı alan adı eşleşmesi, tam alt alan adının API'de ayrı kayıtlı olduğu anlamına gelmez.
+- Eşleşme bulunmaması alan adının zararsız olduğunu göstermez.
+- USOM eşleşmesi tek başına doğrulanmış oltalama etiketi değildir. Hiçbir etiket değiştirilmemiştir.
+- Bu betik ana veri setini değiştirmez; yalnızca denetim raporu üretir.
+- USOM kategori/kaynak/bağlantı dağılımları API kayıt satırları üzerinden sayılır.

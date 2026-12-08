@@ -1,0 +1,31 @@
+name: gunluk-veri-toplama
+
+on:
+  schedule:
+    - cron: "0 5 * * *"   # her gün 05:00 UTC = 08:00 Türkiye saati
+  workflow_dispatch: {}    # Actions sekmesinden elle de çalıştırılabilir
+
+permissions:
+  contents: write
+
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Listeleri indir
+        env:
+          URLHAUS_AUTH_KEY: ${{ secrets.URLHAUS_AUTH_KEY }}
+        run: python src/veri/toplama.py
+      - name: Yeni veriyi depoya kaydet
+        run: |
+          git config user.name "veri-botu"
+          git config user.email "veri-botu@users.noreply.github.com"
+          git add data/raw
+          git diff --staged --quiet || git commit -m "veri: $(date -u +%F)"
+          git push

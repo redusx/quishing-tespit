@@ -1,0 +1,19 @@
+﻿test_grubu,gorsel,test,qr_cozme,icerik_turu,url_ayristirma
+Dayanıklılık,normal_url.png,Orijinal,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_url.png,Bulanık,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_url.png,Düşük çözünürlük,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_url.png,Eğik,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_url.png,Perspektif,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,wifi.png,Orijinal,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,wifi.png,Bulanık,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,wifi.png,Düşük çözünürlük,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,wifi.png,Eğik,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,wifi.png,Perspektif,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_metin.png,Orijinal,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_metin.png,Bulanık,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_metin.png,Düşük çözünürlük,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_metin.png,Eğik,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Dayanıklılık,normal_metin.png,Perspektif,Başarılı,Dayanıklılık çıktısında ayrı raporlanmadı,Bu testte raporlanmadı
+Entegrasyon,normal_url.png,Orijinal,Başarılı,URL,Başarılı
+Entegrasyon,wifi.png,Orijinal,Başarılı,Wi-Fi,Uygulanmadı
+Entegrasyon,normal_metin.png,Orijinal,Başarılı,Metin,Uygulanmadı

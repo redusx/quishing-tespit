@@ -1,0 +1,107 @@
+[
+  {
+    "url": "https://www.nike.com/tr/",
+    "onceki_karar": "dusuk_risk",
+    "karar": "dusuk_risk",
+    "skor": 0.00457050233470567,
+    "tehdit": "eslesme_yok",
+    "liste_durumu": "guncel_indirme",
+    "rdap": {
+      "rdap_durum": "bilgi_alinamadi",
+      "yas_gun": null,
+      "hata_turu": "CalledProcessError"
+    },
+    "gerekceler": [
+      "TF-IDF model skoru; kalibre edilmis olasilik degil",
+      "Guvenlik garantisi degil; RDAP yoklugu tek basina risk kaniti degil"
+    ],
+    "deployment_ready": false
+  },
+  {
+    "url": "https://www.adidas.com.tr/tr",
+    "onceki_karar": "dusuk_risk",
+    "karar": "dusuk_risk",
+    "skor": 0.07971148618922463,
+    "tehdit": "eslesme_yok",
+    "liste_durumu": "guncel_indirme",
+    "rdap": {
+      "rdap_durum": "sunucu_yok",
+      "alan_adi": "adidas.com.tr",
+      "yas_gun": null
+    },
+    "gerekceler": [
+      "TF-IDF model skoru; kalibre edilmis olasilik degil",
+      "Guvenlik garantisi degil; RDAP yoklugu tek basina risk kaniti degil"
+    ],
+    "deployment_ready": false
+  },
+  {
+    "url": "https://www.skechers.com/?utm_source=qr",
+    "onceki_karar": "yuksek_risk",
+    "karar": "yuksek_risk",
+    "skor": 0.3785051410085068,
+    "tehdit": "eslesme_yok",
+    "liste_durumu": "guncel_indirme",
+    "rdap": {
+      "rdap_durum": "basarili",
+      "alan_adi": "skechers.com",
+      "kayit_tarihi": "1993-10-04T04:00:00+00:00",
+      "yas_gun": 12118,
+      "son_degisim": "2018-08-20T22:48:57+00:00",
+      "kayit_durumu": [
+        "client delete prohibited",
+        "client transfer prohibited",
+        "client update prohibited",
+        "server delete prohibited",
+        "server transfer prohibited",
+        "server update prohibited"
+      ],
+      "not": "Kayitli ana alan adi bilgisi; alt alan adi yasi veya guvenlik kaniti degil."
+    },
+    "gerekceler": [
+      "TF-IDF model skoru; kalibre edilmis olasilik degil"
+    ],
+    "deployment_ready": false
+  },
+  {
+    "url": "https://example.com/",
+    "onceki_karar": "belirsiz",
+    "karar": "belirsiz",
+    "skor": 0.3068535154224745,
+    "tehdit": "eslesme_yok",
+    "liste_durumu": "guncel_indirme",
+    "rdap": {
+      "rdap_durum": "basarili",
+      "alan_adi": "example.com",
+      "kayit_tarihi": "1995-08-14T04:00:00+00:00",
+      "yas_gun": 11439,
+      "son_degisim": "2026-08-14T08:01:43+00:00",
+      "kayit_durumu": [
+        "client delete prohibited",
+        "client transfer prohibited",
+        "client update prohibited"
+      ],
+      "not": "Kayitli ana alan adi bilgisi; alt alan adi yasi veya guvenlik kaniti degil."
+    },
+    "gerekceler": [
+      "TF-IDF model skoru; kalibre edilmis olasilik degil"
+    ],
+    "deployment_ready": false
+  },
+  {
+    "url": "not-a-url",
+    "onceki_karar": "gecersiz",
+    "karar": "gecersiz",
+    "skor": null,
+    "tehdit": "kontrol_edilmedi",
+    "liste_durumu": "guncel_indirme",
+    "rdap": {
+      "rdap_durum": "kontrol_edilmedi",
+      "yas_gun": null
+    },
+    "gerekceler": [
+      "Gecerli HTTP(S) URL degil"
+    ],
+    "deployment_ready": false
+  }
+]

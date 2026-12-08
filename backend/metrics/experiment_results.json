@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0",
+  "is_demo": false,
+  "title": "V8 metin modeli – PhreshPhish harici test kümesi",
+  "generated_at": "2026-12-08",
+  "notes": "Gerçek QR kabul testi (telefonla okutulmuş 5 zararsız QR): 4/5 hatalı sonuç (Adidas ayakkabı etiketi (1) %94; Adidas ayakkabı etiketi (2) %90; DeFacto ürün etiketi %92; Voultage garanti belgesi %73). Zararlı tahmini = 'yüksek risk' (skor ≥ 0.35); 'belirsiz' sonuçlar (12 oltalama, 25 normal) tespit sayılmadı. Ayrıca yalnız normal bağlantılardan oluşan sitemap aday kümesinde 228/2414 bağlantı (%9.4) yüksek risk aldı. Normal etiketler geçicidir, kesin doğrulanmamıştır. Skor kalibre edilmiş bir olasılık değildir; model teslim notunda 'deployment_ready: false' olarak işaretlidir. ROC eğrisi için gereken satır düzeyindeki skorlar teslim paketinde olmadığından ROC gösterilmez.",
+  "dataset": {
+    "description": "PhreshPhish referans kümesi: 453 oltalama, 540 normal bağlantı (geçersiz URL'ler ayıklandıktan sonra)",
+    "train_size": 41849,
+    "test_size": 993,
+    "positive_ratio": 0.456193,
+    "split_strategy": "Eğitimden bağımsız harici test kümesi"
+  },
+  "models": [
+    {
+      "id": "v8_metin",
+      "name": "V8 Metin Modeli",
+      "metrics": {
+        "accuracy": 0.88721,
+        "precision": 0.844444,
+        "recall": 0.922737,
+        "f1": 0.881857,
+        "false_positive_rate": 0.142593
+      },
+      "confusion_matrix": {
+        "tn": 463,
+        "fp": 77,
+        "fn": 35,
+        "tp": 418
+      },
+      "feature_importance": [
+        {
+          "name": "sunucu \"ww\" → normal",
+          "importance": 20.4098
+        },
+        {
+          "name": "sunucu \"www.\" → normal",
+          "importance": 12.3173
+        },
+        {
+          "name": "sunucu \"ww.\" → normal",
+          "importance": 12.3079
+        },
+        {
+          "name": "sunucu \"www\" → normal",
+          "importance": 12.1456
+        },
+        {
+          "name": "sunucu \"w.\" → normal",
+          "importance": 11.1115
+        },
+        {
+          "name": "sunucu \".shop\" → zararlı",
+          "importance": 4.3362
+        },
+        {
+          "name": "sunucu \".cn\" → zararlı",
+          "importance": 4.3307
+        },
+        {
+          "name": "sunucu \"op\" → zararlı",
+          "importance": 4.0877
+        },
+        {
+          "name": "sunucu \".n\" → normal",
+          "importance": 4.0806
+        },
+        {
+          "name": "sunucu \".sho\" → zararlı",
+          "importance": 4.0014
+        }
+      ]
+    }
+  ]
+}

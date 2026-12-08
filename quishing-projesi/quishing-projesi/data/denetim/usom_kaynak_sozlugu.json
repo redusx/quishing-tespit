@@ -1,0 +1,33 @@
+{
+  "totalCount": 5,
+  "count": 5,
+  "models": [
+    {
+      "id": "US",
+      "tr_title": "USOM",
+      "en_title": "TR-CERT"
+    },
+    {
+      "id": "SO",
+      "tr_title": "SOME",
+      "en_title": "CERT"
+    },
+    {
+      "id": "RS",
+      "tr_title": "RSA",
+      "en_title": "RSA"
+    },
+    {
+      "id": "IH",
+      "tr_title": "İHBAR",
+      "en_title": "REPORTING"
+    },
+    {
+      "id": "SB",
+      "tr_title": "SGB",
+      "en_title": "SGB"
+    }
+  ],
+  "page": 0,
+  "pageCount": 1
+}

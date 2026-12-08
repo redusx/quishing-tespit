@@ -1,0 +1,25 @@
+# Ortak
+.DS_Store
+.env
+.vscode/
+.idea/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+
+# Backend
+backend/.venv/
+backend/venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Kişisel veri: biniş kartı fotoğrafı (ad, PNR) public repoya girmemeli
+realExample/WhatsApp Image 2026-12-08 at sds22.26.14.jpeg
+
+# Çalışma artıkları
+.ipynb_checkpoints/

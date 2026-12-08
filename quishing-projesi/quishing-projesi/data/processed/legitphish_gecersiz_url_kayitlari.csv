@@ -1,0 +1,12 @@
+﻿URL,url_length,has_ip_address,dot_count,https_flag,url_entropy,token_count,subdomain_count,query_param_count,tld_length,path_length,has_hyphen_in_domain,number_of_digits,tld_popularity,suspicious_file_extension,domain_name_length,percentage_numeric_chars,ClassLabel,etiket,orijinal_url,kaynak,inceleme_nedeni
+Offline,7,0,0,0,2.521640636,1,-1,1,0,7,0,0,0,0,0,0.0,0.0,1,Offline,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+772050312/www1.royalbank.com/cgi-bin/rbaccess/rbunxcgi/,55,0,2,0,4.490564832,8,-1,1,0,55,0,10,0,0,0,18.18181818,0.0,1,772050312/www1.royalbank.com/cgi-bin/rbaccess/rbunxcgi/,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://comodozeropoint.com/updates/96313727/aqq/awq.exe,62,0,2,0,4.397271713,11,-1,1,5,50,0,8,0,1,5,12.90322581,0.0,1,http://http://comodozeropoint.com/updates/96313727/aqq/awq.exe,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http:/ronnystein.de/kali/something32.exe,47,0,2,0,4.145252023,8,-1,1,5,35,0,2,0,1,5,4.255319149,0.0,1,http://http:/ronnystein.de/kali/something32.exe,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://69.165.65.90/bins/speedtest-cli.arm5,50,1,4,0,4.227976439,11,-1,1,5,38,0,10,0,0,5,20.0,0.0,1,http://http://69.165.65.90/bins/speedtest-cli.arm5,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://69.165.65.90/bins/speedtest-cli.x86_64,52,1,4,0,4.260173314,11,-1,1,5,40,0,13,0,0,5,25.0,0.0,1,http://http://69.165.65.90/bins/speedtest-cli.x86_64,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://69.165.65.90/bins/speedtest-cli.sh4,49,1,4,0,4.103707803,11,-1,1,5,37,0,10,0,0,5,20.40816327,0.0,1,http://http://69.165.65.90/bins/speedtest-cli.sh4,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://69.165.65.90/bins/speedtest-cli.arm6,50,1,4,0,4.218171939,11,-1,1,5,38,0,10,0,0,5,20.0,0.0,1,http://http://69.165.65.90/bins/speedtest-cli.arm6,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://69.165.65.90/bins/speedtest-cli.arm,49,1,4,0,4.226156783,11,-1,1,5,37,0,9,0,0,5,18.36734694,0.0,1,http://http://69.165.65.90/bins/speedtest-cli.arm,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+http://http://69.165.65.90/bins/speedtest-cli.mips,50,1,4,0,4.098171939,11,-1,1,5,38,0,9,0,0,5,18.0,0.0,1,http://http://69.165.65.90/bins/speedtest-cli.mips,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil
+ttp://103.149.87.69/la.bot.arc,30,1,5,0,4.00291008,9,2,1,2,11,0,10,0,0,2,33.33333333,0.0,1,ttp://103.149.87.69/la.bot.arc,LegitPhish,Gecerli_HTTP_HTTPS_URL_degil

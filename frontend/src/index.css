@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+  Tasarım belirteçleri
+  - Kâğıt (paper) zemin, beyaz yüzeyler, mürekkep (ink) metin.
+  - Vurgu rengi "modül çivit": QR konum işaretlerinin rengi; yalnızca etkileşim ve marka öğelerinde.
+  - Yeşil / kırmızı / kehribar model kararını gösterir. Kırmızı ayrıca form doğrulama hatalarında kullanılır.
+  - Demo içerik her zaman çapraz taramalı bir şeritle işaretlenir.
+*/
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-paper: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-ink: #15202b;
+  --color-ink-2: #4a5563;
+  --color-ink-3: #5f6874;
+  --color-rule: #d8dde3;
+  --color-rule-strong: #9aa3ae;
+
+  --color-accent: #2e3fa3;
+  --color-accent-hover: #24338a;
+  --color-accent-soft: #e7eaf8;
+
+  --color-safe: #146c43;
+  --color-safe-soft: #e7f3ec;
+  --color-safe-line: #b5d9c4;
+  --color-danger: #a61b1b;
+  --color-danger-soft: #fbebea;
+  --color-danger-line: #edbdb9;
+  --color-caution: #8a5300;
+  --color-caution-soft: #fdf2dd;
+  --color-caution-line: #ebcf97;
+
+  /* Grafik kategorik renkleri (renk körlüğü doğrulamasından geçti; sıra sabittir) */
+  --color-series-1: #2a78d6;
+  --color-series-2: #eb6834;
+  --color-series-3: #1baf7a;
+
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.025em;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background-color: var(--color-accent-soft);
+  }
+}
+
+@layer components {
+  /* Demo içeriği işaretleyen tarama deseni (45°) */
+  .demo-hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--color-caution-soft) 0 9px,
+      #f8e3b8 9px 18px
+    );
+  }
+
+  /* URL'ler: karakterlerin (0/O, l/1/I) karıştırılmaması için eş aralıklı yazı, uzun satır kırılır */
+  .url-text {
+    font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

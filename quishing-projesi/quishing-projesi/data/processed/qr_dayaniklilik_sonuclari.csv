@@ -1,0 +1,16 @@
+﻿gorsel,test_turu,qr_baslangicta_cozuldu,cozme_basarili,test_durumu,beklenen_icerik_sayisi,bulunan_icerik_sayisi
+normal_url.png,Orijinal,True,True,Başarılı,1,1
+normal_url.png,Bulanık,True,True,Başarılı,1,1
+normal_url.png,Düşük çözünürlük,True,True,Başarılı,1,1
+normal_url.png,Eğik,True,True,Başarılı,1,1
+normal_url.png,Perspektif,True,True,Başarılı,1,1
+wifi.png,Orijinal,True,True,Başarılı,1,1
+wifi.png,Bulanık,True,True,Başarılı,1,1
+wifi.png,Düşük çözünürlük,True,True,Başarılı,1,1
+wifi.png,Eğik,True,True,Başarılı,1,1
+wifi.png,Perspektif,True,True,Başarılı,1,1
+normal_metin.png,Orijinal,True,True,Başarılı,1,1
+normal_metin.png,Bulanık,True,True,Başarılı,1,1
+normal_metin.png,Düşük çözünürlük,True,True,Başarılı,1,1
+normal_metin.png,Eğik,True,True,Başarılı,1,1
+normal_metin.png,Perspektif,True,True,Başarılı,1,1

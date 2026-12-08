@@ -1,0 +1,9 @@
+requests
+pandas
+tldextract
+qrcode[pil]
+opencv-contrib-python-headless
+zxing-cpp
+numpy
+pytest
+scikit-learn

@@ -1,0 +1,21 @@
+VERI BOLME RAPORU
+================
+Toplam kaynak kayıt: 101161
+Alan adı eksik olduğu için ayrılan: 0
+Bölmeye dahil edilen: 101161
+
+Eğitim kayıt sayısı: 78949
+Test kayıt sayısı: 22212
+
+Eğitim alan adı sayısı: 50332
+Test alan adı sayısı: 12583
+Ortak alan adı sayısı: 0
+
+Eğitim etiket dağılımı:
+{0: 29945, 1: 49004}
+
+Test etiket dağılımı:
+{0: 7435, 1: 14777}
+
+Veri sızıntısı kontrolü: BAŞARILI
+Not: Grup bazlı bölme nedeniyle oranlar tam %80/%20 olmayabilir.

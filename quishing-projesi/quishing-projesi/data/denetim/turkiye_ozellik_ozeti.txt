@@ -1,0 +1,17 @@
+TÜRKİYE USOM ALAN ADI ÖZELLİK ÇIKARMA RAPORU
+================================================
+Başlangıç kayıt sayısı: 13645
+Başarılı kayıt: 13645
+Hatalı kayıt: 0
+Benzersiz girdi alan adı: 13645
+Etiketi boş kayıt: 13645
+
+NOTLAR:
+- Girdi kayıtları tam URL değil alan adı adayıdır.
+- https_flag, path_length ve query_param_count hesaplanmamıştır; boş bırakılmıştır.
+- url_entropy alan adı metni üzerinden hesaplanmıştır.
+- Etiketler değiştirilmemiştir; USOM kaynağı tek başına doğrulanmış phishing etiketi değildir.
+- Orijinal girdi ve ana veri seti değiştirilmemiştir.
+
+Özellik çıktısı: C:\Users\Mahmut\Desktop\quishing-projesi\quishing-projesi\data\denetim\turkiye_ozellikleri.csv
+Hata çıktısı: C:\Users\Mahmut\Desktop\quishing-projesi\quishing-projesi\data\denetim\turkiye_ozellik_hatalari.csv

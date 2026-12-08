@@ -1,0 +1,16 @@
+﻿gorsel,test_turu,test_durumu,basari
+normal_url.png,Orijinal,Başarılı,1
+normal_url.png,Bulanık,Başarılı,1
+normal_url.png,Düşük çözünürlük,Başarılı,1
+normal_url.png,Eğik,Başarılı,1
+normal_url.png,Perspektif,Başarılı,1
+wifi.png,Orijinal,Başarılı,1
+wifi.png,Bulanık,Başarılı,1
+wifi.png,Düşük çözünürlük,Başarılı,1
+wifi.png,Eğik,Başarılı,1
+wifi.png,Perspektif,Başarılı,1
+normal_metin.png,Orijinal,Başarılı,1
+normal_metin.png,Bulanık,Başarılı,1
+normal_metin.png,Düşük çözünürlük,Başarılı,1
+normal_metin.png,Eğik,Başarılı,1
+normal_metin.png,Perspektif,Başarılı,1

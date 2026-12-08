@@ -1,0 +1,526 @@
+{
+  "schema_version": "1.0",
+  "is_demo": true,
+  "title": "Sentetik demo verisi",
+  "generated_at": "2026-11-03",
+  "notes": "Bu dosyadaki sayılar arayüzü göstermek için uydurulmuştur. Gerçek bir deneyden elde edilmemiştir ve raporda kullanılamaz.",
+  "dataset": {
+    "description": "Uydurma test kümesi (gerçek veri yok)",
+    "train_size": 8000,
+    "test_size": 2000,
+    "positive_ratio": 0.3,
+    "split_strategy": "Örnek: alan adına göre gruplanmış bölme"
+  },
+  "models": [
+    {
+      "id": "logistic_regression",
+      "name": "Logistic Regression",
+      "metrics": {
+        "accuracy": 0.9345,
+        "precision": 0.9009,
+        "recall": 0.8783,
+        "f1": 0.8895,
+        "false_positive_rate": 0.0414,
+        "roc_auc": 0.958
+      },
+      "confusion_matrix": {
+        "tn": 1342,
+        "fp": 58,
+        "fn": 73,
+        "tp": 527
+      },
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0008,
+          "tpr": 0.2368
+        },
+        {
+          "fpr": 0.0035,
+          "tpr": 0.4041
+        },
+        {
+          "fpr": 0.0086,
+          "tpr": 0.5277
+        },
+        {
+          "fpr": 0.0163,
+          "tpr": 0.6227
+        },
+        {
+          "fpr": 0.0266,
+          "tpr": 0.6973
+        },
+        {
+          "fpr": 0.0397,
+          "tpr": 0.7568
+        },
+        {
+          "fpr": 0.0558,
+          "tpr": 0.8047
+        },
+        {
+          "fpr": 0.0748,
+          "tpr": 0.8435
+        },
+        {
+          "fpr": 0.0969,
+          "tpr": 0.8751
+        },
+        {
+          "fpr": 0.1222,
+          "tpr": 0.9008
+        },
+        {
+          "fpr": 0.1507,
+          "tpr": 0.9217
+        },
+        {
+          "fpr": 0.1825,
+          "tpr": 0.9387
+        },
+        {
+          "fpr": 0.2176,
+          "tpr": 0.9525
+        },
+        {
+          "fpr": 0.2562,
+          "tpr": 0.9637
+        },
+        {
+          "fpr": 0.2982,
+          "tpr": 0.9726
+        },
+        {
+          "fpr": 0.3437,
+          "tpr": 0.9797
+        },
+        {
+          "fpr": 0.3927,
+          "tpr": 0.9853
+        },
+        {
+          "fpr": 0.4453,
+          "tpr": 0.9896
+        },
+        {
+          "fpr": 0.5016,
+          "tpr": 0.9929
+        },
+        {
+          "fpr": 0.5615,
+          "tpr": 0.9954
+        },
+        {
+          "fpr": 0.6251,
+          "tpr": 0.9972
+        },
+        {
+          "fpr": 0.6925,
+          "tpr": 0.9984
+        },
+        {
+          "fpr": 0.7636,
+          "tpr": 0.9992
+        },
+        {
+          "fpr": 0.8385,
+          "tpr": 0.9997
+        },
+        {
+          "fpr": 0.9173,
+          "tpr": 0.9999
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "feature_importance": [
+        {
+          "name": "suspicious_keyword_count",
+          "importance": 0.212
+        },
+        {
+          "name": "has_ip_address",
+          "importance": 0.164
+        },
+        {
+          "name": "tld_risk",
+          "importance": 0.141
+        },
+        {
+          "name": "url_length",
+          "importance": 0.098
+        },
+        {
+          "name": "special_character_count",
+          "importance": 0.087
+        },
+        {
+          "name": "has_https",
+          "importance": 0.074
+        },
+        {
+          "name": "subdomain_count",
+          "importance": 0.069
+        },
+        {
+          "name": "digit_ratio",
+          "importance": 0.061
+        },
+        {
+          "name": "path_depth",
+          "importance": 0.052
+        },
+        {
+          "name": "domain_entropy",
+          "importance": 0.042
+        }
+      ]
+    },
+    {
+      "id": "random_forest",
+      "name": "Random Forest",
+      "metrics": {
+        "accuracy": 0.966,
+        "precision": 0.9508,
+        "recall": 0.935,
+        "f1": 0.9429,
+        "false_positive_rate": 0.0207,
+        "roc_auc": 0.9811
+      },
+      "confusion_matrix": {
+        "tn": 1371,
+        "fp": 29,
+        "fn": 39,
+        "tp": 561
+      },
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0008,
+          "tpr": 0.4142
+        },
+        {
+          "fpr": 0.0035,
+          "tpr": 0.6015
+        },
+        {
+          "fpr": 0.0086,
+          "tpr": 0.7155
+        },
+        {
+          "fpr": 0.0163,
+          "tpr": 0.7917
+        },
+        {
+          "fpr": 0.0266,
+          "tpr": 0.8453
+        },
+        {
+          "fpr": 0.0397,
+          "tpr": 0.8842
+        },
+        {
+          "fpr": 0.0558,
+          "tpr": 0.9129
+        },
+        {
+          "fpr": 0.0748,
+          "tpr": 0.9344
+        },
+        {
+          "fpr": 0.0969,
+          "tpr": 0.9506
+        },
+        {
+          "fpr": 0.1222,
+          "tpr": 0.9629
+        },
+        {
+          "fpr": 0.1507,
+          "tpr": 0.9724
+        },
+        {
+          "fpr": 0.1825,
+          "tpr": 0.9795
+        },
+        {
+          "fpr": 0.2176,
+          "tpr": 0.985
+        },
+        {
+          "fpr": 0.2562,
+          "tpr": 0.9891
+        },
+        {
+          "fpr": 0.2982,
+          "tpr": 0.9922
+        },
+        {
+          "fpr": 0.3437,
+          "tpr": 0.9946
+        },
+        {
+          "fpr": 0.3927,
+          "tpr": 0.9963
+        },
+        {
+          "fpr": 0.4453,
+          "tpr": 0.9975
+        },
+        {
+          "fpr": 0.5016,
+          "tpr": 0.9984
+        },
+        {
+          "fpr": 0.5615,
+          "tpr": 0.999
+        },
+        {
+          "fpr": 0.6251,
+          "tpr": 0.9995
+        },
+        {
+          "fpr": 0.6925,
+          "tpr": 0.9997
+        },
+        {
+          "fpr": 0.7636,
+          "tpr": 0.9999
+        },
+        {
+          "fpr": 0.8385,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9173,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "feature_importance": [
+        {
+          "name": "url_length",
+          "importance": 0.183
+        },
+        {
+          "name": "domain_entropy",
+          "importance": 0.142
+        },
+        {
+          "name": "suspicious_keyword_count",
+          "importance": 0.131
+        },
+        {
+          "name": "special_character_count",
+          "importance": 0.112
+        },
+        {
+          "name": "tld_risk",
+          "importance": 0.097
+        },
+        {
+          "name": "digit_ratio",
+          "importance": 0.089
+        },
+        {
+          "name": "subdomain_count",
+          "importance": 0.076
+        },
+        {
+          "name": "path_depth",
+          "importance": 0.061
+        },
+        {
+          "name": "has_https",
+          "importance": 0.058
+        },
+        {
+          "name": "has_ip_address",
+          "importance": 0.051
+        }
+      ]
+    },
+    {
+      "id": "xgboost",
+      "name": "XGBoost",
+      "metrics": {
+        "accuracy": 0.9725,
+        "precision": 0.9595,
+        "recall": 0.9483,
+        "f1": 0.9539,
+        "false_positive_rate": 0.0171,
+        "roc_auc": 0.9867
+      },
+      "confusion_matrix": {
+        "tn": 1376,
+        "fp": 24,
+        "fn": 31,
+        "tp": 569
+      },
+      "roc_curve": [
+        {
+          "fpr": 0.0,
+          "tpr": 0.0
+        },
+        {
+          "fpr": 0.0008,
+          "tpr": 0.4934
+        },
+        {
+          "fpr": 0.0035,
+          "tpr": 0.6762
+        },
+        {
+          "fpr": 0.0086,
+          "tpr": 0.7792
+        },
+        {
+          "fpr": 0.0163,
+          "tpr": 0.8443
+        },
+        {
+          "fpr": 0.0266,
+          "tpr": 0.8881
+        },
+        {
+          "fpr": 0.0397,
+          "tpr": 0.9186
+        },
+        {
+          "fpr": 0.0558,
+          "tpr": 0.9404
+        },
+        {
+          "fpr": 0.0748,
+          "tpr": 0.9563
+        },
+        {
+          "fpr": 0.0969,
+          "tpr": 0.9679
+        },
+        {
+          "fpr": 0.1222,
+          "tpr": 0.9765
+        },
+        {
+          "fpr": 0.1507,
+          "tpr": 0.9829
+        },
+        {
+          "fpr": 0.1825,
+          "tpr": 0.9876
+        },
+        {
+          "fpr": 0.2176,
+          "tpr": 0.9911
+        },
+        {
+          "fpr": 0.2562,
+          "tpr": 0.9937
+        },
+        {
+          "fpr": 0.2982,
+          "tpr": 0.9956
+        },
+        {
+          "fpr": 0.3437,
+          "tpr": 0.997
+        },
+        {
+          "fpr": 0.3927,
+          "tpr": 0.998
+        },
+        {
+          "fpr": 0.4453,
+          "tpr": 0.9987
+        },
+        {
+          "fpr": 0.5016,
+          "tpr": 0.9992
+        },
+        {
+          "fpr": 0.5615,
+          "tpr": 0.9995
+        },
+        {
+          "fpr": 0.6251,
+          "tpr": 0.9997
+        },
+        {
+          "fpr": 0.6925,
+          "tpr": 0.9999
+        },
+        {
+          "fpr": 0.7636,
+          "tpr": 0.9999
+        },
+        {
+          "fpr": 0.8385,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 0.9173,
+          "tpr": 1.0
+        },
+        {
+          "fpr": 1.0,
+          "tpr": 1.0
+        }
+      ],
+      "feature_importance": [
+        {
+          "name": "suspicious_keyword_count",
+          "importance": 0.196
+        },
+        {
+          "name": "url_length",
+          "importance": 0.158
+        },
+        {
+          "name": "tld_risk",
+          "importance": 0.127
+        },
+        {
+          "name": "domain_entropy",
+          "importance": 0.118
+        },
+        {
+          "name": "special_character_count",
+          "importance": 0.094
+        },
+        {
+          "name": "digit_ratio",
+          "importance": 0.083
+        },
+        {
+          "name": "subdomain_count",
+          "importance": 0.071
+        },
+        {
+          "name": "has_https",
+          "importance": 0.062
+        },
+        {
+          "name": "path_depth",
+          "importance": 0.049
+        },
+        {
+          "name": "has_ip_address",
+          "importance": 0.042
+        }
+      ]
+    }
+  ]
+}

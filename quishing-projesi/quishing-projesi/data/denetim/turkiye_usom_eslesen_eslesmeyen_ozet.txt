@@ -1,0 +1,20 @@
+TÜRKİYE USOM EŞLEŞEN / EŞLEŞMEYEN ADAY KARŞILAŞTIRMASI
+==========================================================
+
+                                     metrik  deger
+           Özellik dosyasındaki aday satırı  13645
+Özellik dosyasındaki benzersiz tam alan adı  13645
+                      USOM API kayıt satırı  12104
+            USOM API benzersiz tam alan adı  12102
+                      USOM ile eşleşen aday  12102
+                   USOM ile eşleşmeyen aday   1543
+                           Etiketi boş aday  13645
+
+ÖNEMLİ YORUM:
+- Eşleştirme url_norm ile aday_alan_adi sütunları arasında tam alan adı eşleşmesiyle yapılmıştır.
+- Eşleşmeyen kayıt, zararsız olduğu anlamına gelmez; yalnızca kullanılan USOM API çıktısında tam eşleşme bulunmadığını gösterir.
+- USOM ile eşleşen kayıt, tek başına doğrulanmış oltalama etiketi değildir.
+- Bu analiz hiçbir etiketi değiştirmez ve ana eğitim/test veri setine dokunmaz.
+- url_length, https_flag, protokol, path_length, query_param_count ve suspicious_file_extension alanları kaynakta boş olduğundan karşılaştırmaya alınmamıştır.
+- has_ip_address ve ip_mi sütunları bu dosyada sabit değerli olabilir; değişkenlik göstermeyen sütunlardan anlamlı grup farkı çıkarılamaz.
+- USOM kategori/kaynak/bağlantı türü dağılımları API kayıt satırları üzerinden raporlanır; benzersiz aday sayısı olarak yorumlanmamalıdır.
