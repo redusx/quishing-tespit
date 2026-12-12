@@ -3,7 +3,7 @@
   "is_demo": false,
   "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
   "generated_at": "2026-12-12",
-  "notes": "Kabul durumu: 11 hedeften 4 tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği 0.9157 (sabit, test sonrası değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır.",
+  "notes": "Kabul durumu: 12 hedeften 4 tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği 0.9157 (sabit, test sonrası değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır.",
   "dataset": {
     "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır",
     "train_size": 13901,
@@ -220,6 +220,21 @@
       "roc_auc": 0.85685,
       "brier": 0.139604,
       "ece": 0.094661
+    },
+    {
+      "id": "temporal_2026",
+      "name": "Zaman testi: Hyphen 2026",
+      "description": "Haziran 2026'da toplanmış, kara listelerde olmayan oltalama + teknoloji haberi bağlantıları; eğitimden sonraki dönem (CC0). Zararsız sınıf QR'a özgü değil.",
+      "n": 995,
+      "tp": 545,
+      "fn": 301,
+      "tn": 142,
+      "fp": 7,
+      "recall": 0.644208,
+      "false_positive_rate": 0.04698,
+      "roc_auc": 0.950688,
+      "brier": 0.08423,
+      "ece": 0.110912
     }
   ],
   "real_qr_tests": [
@@ -294,6 +309,13 @@
       "target": "≥ %85",
       "actual": "%71,7 (FPR %2,4)",
       "met": false
+    },
+    {
+      "name": "Zaman testi: eğitimden sonra çıkan oltalama",
+      "target": "yakalama ≥ %85, FPR ≤ %5",
+      "actual": "%64,4 (FPR %4,7, 846 oltalama)",
+      "met": false,
+      "note": "Hyphen 2026 kümesi; en çok kaçan tür typosquatting"
     },
     {
       "name": "Gerçek QR: normal QR'da yanlış alarm",

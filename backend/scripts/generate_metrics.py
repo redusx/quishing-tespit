@@ -4,6 +4,7 @@ Girdi:  quishingv15/comparison.csv     V11–V15 sürümlerinin aynı bölmelerd
         quishingv15/gate.txt           paketin kendi kabul kapısı (PASS / FAIL)
         backend/models/                çalışan model (özellik ağırlıkları ve gerçek QR testi bu modelle hesaplanır)
         backend/metrics/gercek_qr_kabul_testi.csv   telefonla okutulmuş gerçek QR bağlantıları
+        backend/metrics/dis_kumeler/hyphen_quishing_2026.csv  eğitimden sonra toplanmış dış küme (canlı skorlanır)
 Çıktı:  backend/metrics/experiment_results.json (GET /api/metrics tarafından sunulur)
 
 Sayfadaki "Hedefler" tablosu docs/BITIRME_YOL_HARITASI.md §8'deki önerilen kabul ölçütlerini kullanır.
@@ -24,6 +25,7 @@ V15_DIR = BACKEND_DIR.parent / "quishingv15"
 COMPARISON_CSV = V15_DIR / "comparison.csv"
 GATE_TXT = V15_DIR / "gate.txt"
 REAL_QR_CSV = BACKEND_DIR / "metrics" / "gercek_qr_kabul_testi.csv"
+TEMPORAL_CSV = BACKEND_DIR / "metrics" / "dis_kumeler" / "hyphen_quishing_2026.csv"
 MODEL_DIR = BACKEND_DIR / "models"
 OUT_FILE = BACKEND_DIR / "metrics" / "experiment_results.json"
 
@@ -92,6 +94,34 @@ def _real_qr(predictor: V15Predictor) -> list[dict]:
     return tests
 
 
+def _ece(y: np.ndarray, p: np.ndarray, bins: int = 10) -> float:
+    idx = np.minimum((p * bins).astype(int), bins - 1)
+    return float(sum(abs(y[idx == b].mean() - p[idx == b].mean()) * (idx == b).sum() for b in range(bins) if (idx == b).any()) / len(y))
+
+
+def _temporal(predictor: V15Predictor) -> dict | None:
+    """Eğitimden sonra toplanmış dış kümeyi çalışan modelle puanlar (bağlantılar açılmaz)."""
+    if not TEMPORAL_CSV.exists():
+        return None
+    from sklearn.metrics import roc_auc_score
+
+    rows = list(csv.DictReader(TEMPORAL_CSV.open(encoding="utf-8")))
+    y = np.array([1 if r["label"] == "phishing" else 0 for r in rows])
+    p = np.array([predictor.score(r["url"]) for r in rows])
+    pred = p >= predictor.threshold
+    tp, fn = int((pred & (y == 1)).sum()), int((~pred & (y == 1)).sum())
+    tn, fp = int((~pred & (y == 0)).sum()), int((pred & (y == 0)).sum())
+    return {
+        "id": "temporal_2026", "name": "Zaman testi: Hyphen 2026",
+        "description": "Haziran 2026'da toplanmış, kara listelerde olmayan oltalama + teknoloji haberi bağlantıları; "
+                       "eğitimden sonraki dönem (CC0). Zararsız sınıf QR'a özgü değil.",
+        "n": len(rows), "tp": tp, "fn": fn, "tn": tn, "fp": fp,
+        "recall": round(tp / (tp + fn), 6), "false_positive_rate": round(fp / (fp + tn), 6),
+        "roc_auc": round(float(roc_auc_score(y, p)), 6), "brier": round(float(((p - y) ** 2).mean()), 6),
+        "ece": round(_ece(y, p), 6),
+    }
+
+
 def _www_invariant(predictor: V15Predictor, urls: list[str]) -> bool:
     """Gerçek QR bağlantılarında www. eklemek / çıkarmak skoru değiştiriyor mu?"""
     for url in urls:
@@ -141,6 +171,10 @@ def main() -> int:
             }
         )
 
+    temporal = _temporal(predictor)
+    if temporal:
+        evaluations.append(temporal)
+
     # 3. Gerçek QR kabul testi (canlı skor)
     real = _real_qr(predictor)
     normal = [t for t in real if t["expected"] == "normal"]
@@ -160,6 +194,10 @@ def main() -> int:
         {"name": "İç test F1", "target": "≥ 0,90", "actual": f"{test_m['f1']:.3f}".replace(".", ","), "met": test_m["f1"] >= 0.90},
         {"name": "Harici test yakalama (FPR ≤ %5 iken)", "target": "≥ %85",
          "actual": f"{_pct(float(ext['recall']))} (FPR {_pct(float(ext['fpr']))})", "met": float(ext["recall"]) >= 0.85 and float(ext["fpr"]) <= 0.05},
+        *([{"name": "Zaman testi: eğitimden sonra çıkan oltalama", "target": "yakalama ≥ %85, FPR ≤ %5",
+             "actual": f"{_pct(temporal['recall'])} (FPR {_pct(temporal['false_positive_rate'])}, {temporal['tp'] + temporal['fn']} oltalama)",
+             "met": temporal["recall"] >= 0.85 and temporal["false_positive_rate"] <= 0.05,
+             "note": "Hyphen 2026 kümesi; en çok kaçan tür typosquatting"}] if temporal else []),
         {"name": "Gerçek QR: normal QR'da yanlış alarm", "target": "≤ %5 (≥ 200 QR)",
          "actual": f"{len(false_alarms)}/{len(normal)} = {_pct(len(false_alarms) / len(normal))}",
          "met": len(false_alarms) / len(normal) <= 0.05 if len(normal) >= 200 else False,
