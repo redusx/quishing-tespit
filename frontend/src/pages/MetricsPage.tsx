@@ -5,6 +5,7 @@ import type { AppConfig } from '../config'
 import { ConfusionMatrix } from '../charts/ConfusionMatrix'
 import { FeatureImportanceChart, GroupedMetricsChart, RocChart, SingleMetricChart } from '../charts/MetricsCharts'
 import { MetricsTable } from '../charts/MetricsTable'
+import { EvaluationsTable, GoalsTable, RealQrTable } from '../charts/ReportExtras'
 import { METRIC_LABELS, seriesColor } from '../charts/chartTheme'
 import { Spinner } from '../components/icons'
 import { buttonQuiet, buttonSecondary } from '../components/ui'
@@ -180,6 +181,35 @@ function MetricsReportView({ data }: { data: LoadedMetrics }) {
         ) : null}
       </section>
 
+      {report.goals && report.goals.length > 0 ? (
+        <section aria-labelledby="goals-title">
+          <h2 id="goals-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
+            Bitirme hedefleri
+          </h2>
+          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
+            Önerilen kabul ölçütleri (docs/BITIRME_YOL_HARITASI.md) ve çalışan modelin bu ölçütlere göre durumu.
+          </p>
+          <div className="mt-4">
+            <GoalsTable goals={report.goals} />
+          </div>
+        </section>
+      ) : null}
+
+      {report.real_qr_tests && report.real_qr_tests.length > 0 ? (
+        <section aria-labelledby="real-qr-title">
+          <h2 id="real-qr-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
+            Gerçek QR testi
+          </h2>
+          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
+            Telefonla okutulmuş, zararsız olduğu bilinen QR kodlar. Skorlar sonuç dosyası üretilirken çalışan modelle yeniden
+            hesaplanır. Bağlantılar açılmaz.
+          </p>
+          <div className="mt-4">
+            <RealQrTable tests={report.real_qr_tests} />
+          </div>
+        </section>
+      ) : null}
+
       <section aria-labelledby="table-title">
         <h2 id="table-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
           Özet tablo
@@ -207,6 +237,21 @@ function MetricsReportView({ data }: { data: LoadedMetrics }) {
         </div>
         <RocChart models={report.models} />
       </section>
+
+      {report.evaluations && report.evaluations.length > 0 ? (
+        <section aria-labelledby="evaluations-title">
+          <h2 id="evaluations-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
+            Çalışan modelin test kümeleri
+          </h2>
+          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
+            Aynı model, aynı eşikle farklı veri kümelerinde. Kümeler arasında fark büyükse model eğitim verisinin dışına iyi
+            genellemiyor demektir.
+          </p>
+          <div className="mt-4">
+            <EvaluationsTable evaluations={report.evaluations} />
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="detail-title" className="border-t border-rule pt-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

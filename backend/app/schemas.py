@@ -104,6 +104,45 @@ class DatasetInfo(BaseModel):
     split_strategy: Optional[str] = None
 
 
+class EvaluationSet(BaseModel):
+    """Çalışan modelin farklı test kümelerindeki sonucu (aynı model, farklı veri)."""
+
+    id: str
+    name: str
+    description: Optional[str] = None
+    n: NonNegativeInt
+    tp: NonNegativeInt
+    fn: NonNegativeInt
+    tn: NonNegativeInt
+    fp: NonNegativeInt
+    recall: float = Field(ge=0, le=1)
+    false_positive_rate: float = Field(ge=0, le=1)
+    roc_auc: Optional[float] = Field(default=None, ge=0, le=1)
+    brier: Optional[float] = Field(default=None, ge=0, le=1)
+    ece: Optional[float] = Field(default=None, ge=0, le=1)
+
+
+class RealQrTest(BaseModel):
+    """Telefonla okutulmuş gerçek bir QR kodun çalışan modeldeki sonucu."""
+
+    source: str
+    url: str
+    expected: Literal["normal", "zararlı"]
+    score: float = Field(ge=0, le=1)
+    prediction: Literal["malicious", "benign", "uncertain"]
+    correct: bool
+
+
+class Goal(BaseModel):
+    """Bitirme kabul ölçütü ve modelin buna göre durumu. met=None: ölçülemedi."""
+
+    name: str
+    target: str
+    actual: str
+    met: Optional[bool] = None
+    note: Optional[str] = None
+
+
 class MetricsReport(BaseModel):
     schema_version: str
     is_demo: bool
@@ -112,3 +151,6 @@ class MetricsReport(BaseModel):
     notes: Optional[str] = None
     dataset: Optional[DatasetInfo] = None
     models: list[ModelReport] = Field(min_length=1)
+    evaluations: Optional[list[EvaluationSet]] = None
+    real_qr_tests: Optional[list[RealQrTest]] = None
+    goals: Optional[list[Goal]] = None

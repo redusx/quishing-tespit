@@ -25,6 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import Settings, get_settings
 from .metrics_store import MetricsFileError, load_metrics
 from .predictor import FeatureMismatchError, Predictor, try_load_predictor
+from .v15_predictor import V15InvalidUrlError
 from .schemas import AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse, MetricsReport
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -91,6 +92,8 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
             )
         try:
             result = predictor_.predict(request.url)
+        except V15InvalidUrlError as exc:
+            raise HTTPException(status_code=422, detail={"code": "invalid_url", "message": str(exc)}) from exc
         except FeatureMismatchError as exc:
             logger.error("Özellik uyuşmazlığı: %s", exc)
             raise HTTPException(status_code=500, detail={"code": "feature_mismatch", "message": str(exc)}) from exc

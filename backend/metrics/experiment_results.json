@@ -1,75 +1,337 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "is_demo": false,
-  "title": "V8 metin modeli – PhreshPhish harici test kümesi",
-  "generated_at": "2026-12-08",
-  "notes": "Gerçek QR kabul testi (telefonla okutulmuş 5 zararsız QR): 4/5 hatalı sonuç (Adidas ayakkabı etiketi (1) %94; Adidas ayakkabı etiketi (2) %90; DeFacto ürün etiketi %92; Voultage garanti belgesi %73). Zararlı tahmini = 'yüksek risk' (skor ≥ 0.35); 'belirsiz' sonuçlar (12 oltalama, 25 normal) tespit sayılmadı. Ayrıca yalnız normal bağlantılardan oluşan sitemap aday kümesinde 228/2414 bağlantı (%9.4) yüksek risk aldı. Normal etiketler geçicidir, kesin doğrulanmamıştır. Skor kalibre edilmiş bir olasılık değildir; model teslim notunda 'deployment_ready: false' olarak işaretlidir. ROC eğrisi için gereken satır düzeyindeki skorlar teslim paketinde olmadığından ROC gösterilmez.",
+  "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
+  "generated_at": "2026-12-12",
+  "notes": "Kabul durumu: 11 hedeften 4 tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği 0.9157 (sabit, test sonrası değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır.",
   "dataset": {
-    "description": "PhreshPhish referans kümesi: 453 oltalama, 540 normal bağlantı (geçersiz URL'ler ayıklandıktan sonra)",
-    "train_size": 41849,
-    "test_size": 993,
-    "positive_ratio": 0.456193,
-    "split_strategy": "Eğitimden bağımsız harici test kümesi"
+    "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır",
+    "train_size": 13901,
+    "test_size": 3603,
+    "positive_ratio": 0.526228,
+    "split_strategy": "Kayıtlı alan adı düzeyinde gruplu bölme (yerel PSL)"
   },
   "models": [
     {
-      "id": "v8_metin",
-      "name": "V8 Metin Modeli",
+      "id": "v15",
+      "name": "V15 (çalışan model)",
       "metrics": {
-        "accuracy": 0.88721,
-        "precision": 0.844444,
-        "recall": 0.922737,
-        "f1": 0.881857,
-        "false_positive_rate": 0.142593
+        "accuracy": 0.835415,
+        "precision": 0.981523,
+        "recall": 0.700422,
+        "f1": 0.817482,
+        "false_positive_rate": 0.014646,
+        "roc_auc": 0.973896
       },
       "confusion_matrix": {
-        "tn": 463,
-        "fp": 77,
-        "fn": 35,
-        "tp": 418
+        "tn": 1682,
+        "fp": 25,
+        "fn": 568,
+        "tp": 1328
       },
       "feature_importance": [
         {
-          "name": "sunucu \"ww\" → normal",
-          "importance": 20.4098
+          "name": "\"^aa-aa-\" → zararlı",
+          "importance": 1.6468
         },
         {
-          "name": "sunucu \"www.\" → normal",
-          "importance": 12.3173
+          "name": "\"jp /\" → normal",
+          "importance": 1.5591
         },
         {
-          "name": "sunucu \"ww.\" → normal",
-          "importance": 12.3079
+          "name": "\".jp /\" → normal",
+          "importance": 1.5591
         },
         {
-          "name": "sunucu \"www\" → normal",
-          "importance": 12.1456
+          "name": "\"^bm\" → zararlı",
+          "importance": 1.4782
         },
         {
-          "name": "sunucu \"w.\" → normal",
-          "importance": 11.1115
+          "name": "\"^co\" → normal",
+          "importance": 1.4505
         },
         {
-          "name": "sunucu \".shop\" → zararlı",
-          "importance": 4.3362
+          "name": "\".jp \" → normal",
+          "importance": 1.4032
         },
         {
-          "name": "sunucu \".cn\" → zararlı",
-          "importance": 4.3307
+          "name": "\".aaaa /\" → zararlı",
+          "importance": 1.3947
         },
         {
-          "name": "sunucu \"op\" → zararlı",
-          "importance": 4.0877
+          "name": "\".go\" → normal",
+          "importance": 1.3448
         },
         {
-          "name": "sunucu \".n\" → normal",
-          "importance": 4.0806
+          "name": "\"aaa / ?\" → zararlı",
+          "importance": 1.336
         },
         {
-          "name": "sunucu \".sho\" → zararlı",
-          "importance": 4.0014
+          "name": "\"aaa / \" → zararlı",
+          "importance": 1.336
         }
       ]
+    },
+    {
+      "id": "v11",
+      "name": "V11",
+      "metrics": {
+        "accuracy": 0.68443,
+        "precision": 0.962241,
+        "recall": 0.416667,
+        "f1": 0.581524,
+        "false_positive_rate": 0.018161,
+        "roc_auc": 0.945941
+      },
+      "confusion_matrix": {
+        "tn": 1676,
+        "fp": 31,
+        "fn": 1106,
+        "tp": 790
+      }
+    },
+    {
+      "id": "v12",
+      "name": "V12",
+      "metrics": {
+        "accuracy": 0.723286,
+        "precision": 0.979723,
+        "recall": 0.484177,
+        "f1": 0.648076,
+        "false_positive_rate": 0.011131,
+        "roc_auc": 0.967333
+      },
+      "confusion_matrix": {
+        "tn": 1688,
+        "fp": 19,
+        "fn": 978,
+        "tp": 918
+      }
+    },
+    {
+      "id": "v13",
+      "name": "V13",
+      "metrics": {
+        "accuracy": 0.82015,
+        "precision": 0.98,
+        "recall": 0.671941,
+        "f1": 0.797247,
+        "false_positive_rate": 0.015231,
+        "roc_auc": 0.976498
+      },
+      "confusion_matrix": {
+        "tn": 1681,
+        "fp": 26,
+        "fn": 622,
+        "tp": 1274
+      }
+    },
+    {
+      "id": "v14",
+      "name": "V14",
+      "metrics": {
+        "accuracy": 0.835415,
+        "precision": 0.981523,
+        "recall": 0.700422,
+        "f1": 0.817482,
+        "false_positive_rate": 0.014646,
+        "roc_auc": 0.973896
+      },
+      "confusion_matrix": {
+        "tn": 1682,
+        "fp": 25,
+        "fn": 568,
+        "tp": 1328
+      }
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "test",
+      "name": "İç test (V9)",
+      "description": "Kayıtlı alan adına göre ayrılmış test bölümü; sürüm karşılaştırmasının ortak kümesi",
+      "n": 3603,
+      "tp": 1328,
+      "fn": 568,
+      "tn": 1682,
+      "fp": 25,
+      "recall": 0.700422,
+      "false_positive_rate": 0.014646,
+      "roc_auc": 0.973896,
+      "brier": 0.058506,
+      "ece": 0.023062
+    },
+    {
+      "id": "diagnostic",
+      "name": "Phish360",
+      "description": "Model seçiminde kullanılan tanılama kümesi",
+      "n": 2005,
+      "tp": 587,
+      "fn": 186,
+      "tn": 1212,
+      "fp": 20,
+      "recall": 0.759379,
+      "false_positive_rate": 0.016234,
+      "roc_auc": 0.972629,
+      "brier": 0.06288,
+      "ece": 0.035152
+    },
+    {
+      "id": "external",
+      "name": "PhreshPhish harici",
+      "description": "Eğitimden ayrı tutulan harici küme",
+      "n": 992,
+      "tp": 325,
+      "fn": 128,
+      "tn": 526,
+      "fp": 13,
+      "recall": 0.717439,
+      "false_positive_rate": 0.024119,
+      "roc_auc": 0.959933,
+      "brier": 0.080714,
+      "ece": 0.042629
+    },
+    {
+      "id": "uci",
+      "name": "UCI PhiUSIIL",
+      "description": "Bağımsız akademik veri seti (171.903 URL, geçmiş gruplarla kesişenler ayıklanmış)",
+      "n": 171903,
+      "tp": 23646,
+      "fn": 36620,
+      "tn": 109253,
+      "fp": 2384,
+      "recall": 0.392361,
+      "false_positive_rate": 0.021355,
+      "roc_auc": 0.832245,
+      "brier": 0.155884,
+      "ece": 0.091249
+    },
+    {
+      "id": "images",
+      "name": "Mendeley QR görüntüleri",
+      "description": "1.000 QR görüntüsünden çözülen 524 URL; zararlı sınıf kötü amaçlı yazılımı da içerir",
+      "n": 524,
+      "tp": 112,
+      "fn": 115,
+      "tn": 294,
+      "fp": 3,
+      "recall": 0.493392,
+      "false_positive_rate": 0.010101,
+      "roc_auc": 0.85685,
+      "brier": 0.139604,
+      "ece": 0.094661
+    }
+  ],
+  "real_qr_tests": [
+    {
+      "source": "Adidas ayakkabı etiketi (1)",
+      "url": "https://q.did.as/7QFYDXDLDVT5YPP",
+      "expected": "normal",
+      "score": 0.999451,
+      "prediction": "malicious",
+      "correct": false
+    },
+    {
+      "source": "Adidas ayakkabı etiketi (2)",
+      "url": "https://q.did.as/PWDS045D9WSJGBD",
+      "expected": "normal",
+      "score": 0.977532,
+      "prediction": "malicious",
+      "correct": false
+    },
+    {
+      "source": "DeFacto ürün etiketi",
+      "url": "https://defacto.com/qr?q=A8458AX26AUER139",
+      "expected": "normal",
+      "score": 0.924466,
+      "prediction": "malicious",
+      "correct": false
+    },
+    {
+      "source": "Voultage garanti belgesi",
+      "url": "https://garanti.voultage.com",
+      "expected": "normal",
+      "score": 0.867943,
+      "prediction": "benign",
+      "correct": true
+    },
+    {
+      "source": "Puma ürün etiketi (şemasız; arayüz https:// ekler)",
+      "url": "https://www.puma.com/?T3P5WQNM00254",
+      "expected": "normal",
+      "score": 0.764006,
+      "prediction": "benign",
+      "correct": true
+    }
+  ],
+  "goals": [
+    {
+      "name": "www. eklemek / çıkarmak kararı değiştirmez",
+      "target": "fark yok",
+      "actual": "fark yok (6.574 çift + gerçek QR'lar)",
+      "met": true
+    },
+    {
+      "name": "utm_* / kampanya parametresi kararı değiştirmez",
+      "target": "fark yok",
+      "actual": "fark yok (6.600 değişim)",
+      "met": true
+    },
+    {
+      "name": "İç test yanlış alarm (FPR)",
+      "target": "≤ %2,0",
+      "actual": "%1,5",
+      "met": true
+    },
+    {
+      "name": "İç test F1",
+      "target": "≥ 0,90",
+      "actual": "0,817",
+      "met": false
+    },
+    {
+      "name": "Harici test yakalama (FPR ≤ %5 iken)",
+      "target": "≥ %85",
+      "actual": "%71,7 (FPR %2,4)",
+      "met": false
+    },
+    {
+      "name": "Gerçek QR: normal QR'da yanlış alarm",
+      "target": "≤ %5 (≥ 200 QR)",
+      "actual": "3/5 = %60,0",
+      "met": false,
+      "note": "Kümede yalnızca 5 QR var; ölçüt için en az 200 gerekli."
+    },
+    {
+      "name": "QR görüntülerinde zararlı yakalama",
+      "target": "≥ %80",
+      "actual": "%49,3 (Mendeley, 227 zararlı)",
+      "met": false
+    },
+    {
+      "name": "Kalibrasyon (iç test ECE)",
+      "target": "≤ 0,05",
+      "actual": "0,023",
+      "met": true,
+      "note": "UCI kümesinde ECE 0,091"
+    },
+    {
+      "name": "LR / RF / XGBoost karşılaştırması",
+      "target": "aynı veri, CV, istatistiksel test",
+      "actual": "yok; yalnızca SVM adayları ve V11–V15 sürümleri karşılaştırıldı",
+      "met": false
+    },
+    {
+      "name": "Yeniden üretilebilirlik",
+      "target": "tek komutla aynı model",
+      "actual": "eğitim kodu (train.py, data.py) ve veri pakette yok; yalnızca SHA-256 kilidi var",
+      "met": false
+    },
+    {
+      "name": "Kısayol denetimi (eğitim verisi)",
+      "target": "yapısal AUC ≤ 0,70",
+      "actual": "ölçülemedi: eğitim verisi pakette yok",
+      "met": null
     }
   ]
 }

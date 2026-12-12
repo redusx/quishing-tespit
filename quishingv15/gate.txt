@@ -1,0 +1,15 @@
+integrity PASS
+recall FAIL
+fpr FAIL
+www PASS
+utm PASS
+campaign_fixture PASS
+domain PASS
+verified_real_qr FAIL
+fresh_temporal_validation FAIL
+uci_domain PASS
+uci_recall FAIL
+uci_fpr FAIL
+images_domain PASS
+images_recall FAIL
+images_fpr PASS

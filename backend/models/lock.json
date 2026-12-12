@@ -1,0 +1,16 @@
+{
+  "name": "wide_plain",
+  "threshold": 0.9156577440852013,
+  "hashes": {
+    "manifest.csv": "f96f95c61036ce88b785602be9f4eca19835bda2f008455518a6bddc1817460e",
+    "model.joblib": "9bccfbb11dd8ad2ce1017fd96353819d2e1317bd20f3cfc98164ce00245244e7",
+    "risk.py": "1187f7af2171b22277bde868d3779fe746538a37bf13e0fb188297bc20f06553",
+    "train.py": "de3355062e6242769088a8a72d76a6c1f735012b4858df908ff3103d8dd25e89",
+    "data.py": "4ad73bdd94700fa7661c3e595f3fcd01ae7e3278ed7ea9df9315dde2111ef9c6",
+    "extra.csv": "d2db42fe3dc29a458fe6822683492b4785463deae0af847abeb93d4b57d70ba9",
+    "augment.py": "6bd15467aeb992264419bcc5c694c923f2f8387be9c63ffec6170c124e83fef3",
+    "evaluate.py": "f7634b7d1f4f9c5e994a3b35c1f676a22aadf14f6a97c8e5b31f892d8bd1d2c0",
+    "independent.py": "645a20694733560be6b2af96639e05dc6ad750c1643c51af3b4ca27070573b74",
+    "image_test.py": "61cbedd2b1f0f4a86fd1728e527f1869ef5ff3925c3644b00b64a1ce498a7c13"
+  }
+}

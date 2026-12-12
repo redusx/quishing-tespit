@@ -276,9 +276,19 @@ def _jsonable(value: Any) -> Any:
 def try_load_predictor(model_dir: Path, extractor_path: str) -> tuple[Optional[Predictor], Optional[str]]:
     """Modeli yüklemeyi dener. Başarısız olursa (None, neden) döndürür; sunucu yine de çalışır."""
     try:
-        predictor = JoblibPredictor.load(model_dir, extractor_path)
+        meta_path = model_dir / META_FILE
+        meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+        if meta.get("model_type") == "v15_bundle":
+            from .v15_predictor import V15Predictor  # döngüsel içe aktarmayı önlemek için burada
+
+            predictor: Predictor = V15Predictor.load(model_dir, meta)
+        else:
+            predictor = JoblibPredictor.load(model_dir, extractor_path)
         logger.info("Model yüklendi: %s %s", predictor.model_name, predictor.model_version)
         return predictor, None
+    except json.JSONDecodeError as exc:
+        logger.warning("Model yüklenmedi: %s", exc)
+        return None, f"{META_FILE} geçerli bir JSON değil: {exc}"
     except ModelNotAvailableError as exc:
         logger.warning("Model yüklenmedi: %s", exc)
         return None, str(exc)

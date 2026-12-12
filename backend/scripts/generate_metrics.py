@@ -1,17 +1,12 @@
-"""V8 metin modelinin deney sonuçlarını model performansı sayfasının biçimine çevirir.
+"""Çalışan V15 modelinin deney sonuçlarını model performansı sayfasının biçimine çevirir.
 
-Girdi:  Ogrenci3_Teslim_V8/sonuclar/v8_harici_test/test_ozeti.csv  (öğrenci 3'ün harici test özeti)
-        Ogrenci3_Teslim_V8/sonuclar/v8_hibrit/model_bilgi.json
-        backend/models/model.joblib                               (özellik önemi ve gerçek QR testi için)
-        backend/metrics/gercek_qr_kabul_testi.csv                 (telefonla okutulmuş gerçek QR bağlantıları)
+Girdi:  quishingv15/comparison.csv     V11–V15 sürümlerinin aynı bölmelerdeki sonuçları (Ömer · Öğrenci 2)
+        quishingv15/gate.txt           paketin kendi kabul kapısı (PASS / FAIL)
+        backend/models/                çalışan model (özellik ağırlıkları ve gerçek QR testi bu modelle hesaplanır)
+        backend/metrics/gercek_qr_kabul_testi.csv   telefonla okutulmuş gerçek QR bağlantıları
 Çıktı:  backend/metrics/experiment_results.json (GET /api/metrics tarafından sunulur)
 
-V8 üç kademeli karar verir (düşük risk / belirsiz / yüksek risk). İkili metrikler için yalnızca
-"yüksek risk" zararlı tahmini sayılır; teslim notundaki "belirsiz sonuçları doğru tespit saymayın"
-kuralına uygun olarak belirsiz sonuçlar zararlı tespiti sayılmaz.
-
-V8'in eğitim verisi (v7_gelistirme_verisi.csv) ve test satırları teslim paketinde olmadığından ROC
-eğrisi ve ROC-AUC hesaplanamaz; dosyada yer almaz.
+Sayfadaki "Hedefler" tablosu docs/BITIRME_YOL_HARITASI.md §8'deki önerilen kabul ölçütlerini kullanır.
 """
 
 from __future__ import annotations
@@ -22,117 +17,194 @@ import sys
 from datetime import date
 from pathlib import Path
 
-import joblib
 import numpy as np
-import pandas as pd
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-V8_DIR = BACKEND_DIR.parent / "Ogrenci3_Teslim_V8" / "sonuclar"
-SUMMARY_CSV = V8_DIR / "v8_harici_test" / "test_ozeti.csv"
-MODEL_INFO = V8_DIR / "v8_hibrit" / "model_bilgi.json"
-OUT_FILE = BACKEND_DIR / "metrics" / "experiment_results.json"
-MODEL_FILE = BACKEND_DIR / "models" / "model.joblib"
-META_FILE = BACKEND_DIR / "models" / "model_meta.json"
+V15_DIR = BACKEND_DIR.parent / "quishingv15"
+COMPARISON_CSV = V15_DIR / "comparison.csv"
+GATE_TXT = V15_DIR / "gate.txt"
 REAL_QR_CSV = BACKEND_DIR / "metrics" / "gercek_qr_kabul_testi.csv"
+MODEL_DIR = BACKEND_DIR / "models"
+OUT_FILE = BACKEND_DIR / "metrics" / "experiment_results.json"
 
 sys.path.insert(0, str(BACKEND_DIR))
-from app.v8_features import FEATURE_NAMES, metin_girdileri  # noqa: E402
+from app.v15_predictor import V15Predictor  # noqa: E402
 
-COLUMN_TR = {"host": "sunucu", "route": "yol"}
+# quishingv15/RAPOR.md "Protokol" bölümünden
+TRAIN_SIZE = 13_901
+FOLD_NAMES = {
+    "test": ("İç test (V9)", "Kayıtlı alan adına göre ayrılmış test bölümü; sürüm karşılaştırmasının ortak kümesi"),
+    "diagnostic": ("Phish360", "Model seçiminde kullanılan tanılama kümesi"),
+    "external": ("PhreshPhish harici", "Eğitimden ayrı tutulan harici küme"),
+    "uci": ("UCI PhiUSIIL", "Bağımsız akademik veri seti (171.903 URL, geçmiş gruplarla kesişenler ayıklanmış)"),
+    "images": ("Mendeley QR görüntüleri", "1.000 QR görüntüsünden çözülen 524 URL; zararlı sınıf kötü amaçlı yazılımı da içerir"),
+}
 
 
-def _top_ngrams(model, limit: int = 10) -> list[dict[str, float | str]]:
-    """Logistic Regression katsayısı en büyük karakter parçaları. Yön, adın içinde yazılır."""
-    names = model.named_steps["features"].get_feature_names_out()
-    coef = model.named_steps["model"].coef_[0]
-    result = []
+def _rows() -> list[dict[str, str]]:
+    return list(csv.DictReader(COMPARISON_CSV.open(encoding="utf-8")))
+
+
+def _cm(r: dict[str, str]) -> tuple[int, int, int, int]:
+    return int(r["tp"]), int(r["fn"]), int(r["tn"]), int(r["fp"])
+
+
+def _binary_metrics(tp: int, fn: int, tn: int, fp: int, auc: float | None) -> dict[str, float | None]:
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "accuracy": round((tp + tn) / (tp + tn + fp + fn), 6),
+        "precision": round(precision, 6),
+        "recall": round(recall, 6),
+        "f1": round(f1, 6),
+        "false_positive_rate": round(fp / (fp + tn), 6),
+        "roc_auc": round(auc, 6) if auc is not None else None,
+    }
+
+
+def _top_ngrams(predictor: V15Predictor, limit: int = 10) -> list[dict[str, float | str]]:
+    pipe = next(iter(predictor.bundle["models"].values()))
+    vocab = pipe.named_steps["tfidfvectorizer"].get_feature_names_out()
+    coef = np.asarray(pipe.named_steps["linearsvc"].coef_).ravel()
+    out = []
     for i in np.argsort(-np.abs(coef))[:limit]:
-        column, _, ngram = names[i].partition("__")
         direction = "zararlı" if coef[i] > 0 else "normal"
-        result.append({"name": f'{COLUMN_TR.get(column, column)} "{ngram}" → {direction}', "importance": round(float(abs(coef[i])), 4)})
-    return result
+        out.append({"name": f'"{vocab[i]}" → {direction}', "importance": round(float(abs(coef[i])), 4)})
+    return out
 
 
-def _real_qr_summary(model, high: float) -> str:
-    rows = list(csv.DictReader(REAL_QR_CSV.open(encoding="utf-8")))
-    x = pd.DataFrame([metin_girdileri(r["url"]) for r in rows], columns=FEATURE_NAMES)
-    scores = model.predict_proba(x)[:, list(model.classes_).index(1)]
-    wrong = [(r, s) for r, s in zip(rows, scores) if (s >= high) != (r["beklenen"] == "zararlı")]
-    detail = "; ".join(f"{r['kaynak']} %{100 * s:.0f}" for r, s in wrong)
-    return (
-        f"Gerçek QR kabul testi (telefonla okutulmuş {len(rows)} zararsız QR): {len(wrong)}/{len(rows)} hatalı sonuç"
-        + (f" ({detail})." if wrong else ".")
-    )
+def _real_qr(predictor: V15Predictor) -> list[dict]:
+    tests = []
+    for r in csv.DictReader(REAL_QR_CSV.open(encoding="utf-8")):
+        pred = predictor.predict(r["url"])
+        flagged = pred.prediction == "malicious"
+        tests.append(
+            {
+                "source": r["kaynak"],
+                "url": r["url"],
+                "expected": r["beklenen"],
+                "score": round(pred.malicious_probability, 6),
+                "prediction": pred.prediction,
+                "correct": flagged == (r["beklenen"] == "zararlı"),
+            }
+        )
+    return tests
 
 
-def _row(rows: list[dict[str, str]], kaynak: str, grup: str) -> dict[str, int]:
-    for r in rows:
-        if r["kaynak"] == kaynak and r["grup"] == grup and r["sistem"] == "ml_karar":
-            return {k: int(r[k]) for k in ("n", "dusuk", "belirsiz", "yuksek")}
-    raise SystemExit(f"{SUMMARY_CSV.name} içinde satır yok: {kaynak} / {grup}")
+def _www_invariant(predictor: V15Predictor, urls: list[str]) -> bool:
+    """Gerçek QR bağlantılarında www. eklemek / çıkarmak skoru değiştiriyor mu?"""
+    for url in urls:
+        scheme, _, rest = url.partition("://")
+        other = f"{scheme}://{rest[4:]}" if rest.startswith("www.") else f"{scheme}://www.{rest}"
+        if abs(predictor.score(url) - predictor.score(other)) > 1e-9:
+            return False
+    return True
+
+
+def _pct(x: float) -> str:
+    return f"%{100 * x:.1f}".replace(".", ",")
 
 
 def main() -> int:
-    rows = list(csv.DictReader(SUMMARY_CSV.open(encoding="utf-8")))
-    info = json.loads(MODEL_INFO.read_text(encoding="utf-8"))
-    model = joblib.load(MODEL_FILE)
-    meta = json.loads(META_FILE.read_text(encoding="utf-8"))
+    predictor = V15Predictor.load(MODEL_DIR, json.loads((MODEL_DIR / "model_meta.json").read_text(encoding="utf-8")))
+    rows = _rows()
+    gate = dict(line.split() for line in GATE_TXT.read_text(encoding="utf-8").split("\n") if line.strip())
 
-    phish = _row(rows, "phreshphish_referans", "oltalama")
-    normal = _row(rows, "phreshphish_referans", "normal_tum")
-    sitemap = _row(rows, "sitemap_harici_aday", "normal_tum")
+    # 1. Sürüm karşılaştırması: aynı iç test kümesinde V11–V15
+    models = []
+    for r in [r for r in rows if r["fold"] == "test"]:
+        tp, fn, tn, fp = _cm(r)
+        model = {
+            "id": r["version"].lower(),
+            "name": r["version"] + (" (çalışan model)" if r["version"] == "V15" else ""),
+            "metrics": _binary_metrics(tp, fn, tn, fp, float(r["auc"])),
+            "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
+        }
+        if r["version"] == "V15":
+            model["feature_importance"] = _top_ngrams(predictor)
+        models.append(model)
+    models.sort(key=lambda m: m["id"] != "v15")  # çalışan model önce
 
-    tp, fn = phish["yuksek"], phish["dusuk"] + phish["belirsiz"]
-    fp, tn = normal["yuksek"], normal["dusuk"] + normal["belirsiz"]
-    total = tp + tn + fp + fn
-    precision = tp / (tp + fp)
-    recall = tp / (tp + fn)
+    # 2. V15'in tüm değerlendirme kümeleri
+    v15 = {r["fold"]: r for r in rows if r["version"] == "V15"}
+    evaluations = []
+    for fold, (name, desc) in FOLD_NAMES.items():
+        r = v15[fold]
+        tp, fn, tn, fp = _cm(r)
+        evaluations.append(
+            {
+                "id": fold, "name": name, "description": desc, "n": int(r["n"]),
+                "tp": tp, "fn": fn, "tn": tn, "fp": fp,
+                "recall": round(float(r["recall"]), 6), "false_positive_rate": round(float(r["fpr"]), 6),
+                "roc_auc": round(float(r["auc"]), 6), "brier": round(float(r["brier"]), 6), "ece": round(float(r["ece"]), 6),
+            }
+        )
 
+    # 3. Gerçek QR kabul testi (canlı skor)
+    real = _real_qr(predictor)
+    normal = [t for t in real if t["expected"] == "normal"]
+    false_alarms = [t for t in normal if t["prediction"] == "malicious"]
+
+    # 4. Hedefler (docs/BITIRME_YOL_HARITASI.md §8)
+    test, ext, img = v15["test"], v15["external"], v15["images"]
+    t_tp, t_fn, t_tn, t_fp = _cm(test)
+    test_m = _binary_metrics(t_tp, t_fn, t_tn, t_fp, None)
+    www_ok = gate.get("www") == "PASS" and _www_invariant(predictor, [t["url"] for t in real])
+    goals = [
+        {"name": "www. eklemek / çıkarmak kararı değiştirmez", "target": "fark yok",
+         "actual": "fark yok (6.574 çift + gerçek QR'lar)" if www_ok else "fark var", "met": www_ok},
+        {"name": "utm_* / kampanya parametresi kararı değiştirmez", "target": "fark yok",
+         "actual": "fark yok (6.600 değişim)" if gate.get("utm") == "PASS" else "fark var", "met": gate.get("utm") == "PASS"},
+        {"name": "İç test yanlış alarm (FPR)", "target": "≤ %2,0", "actual": _pct(float(test["fpr"])), "met": float(test["fpr"]) <= 0.02},
+        {"name": "İç test F1", "target": "≥ 0,90", "actual": f"{test_m['f1']:.3f}".replace(".", ","), "met": test_m["f1"] >= 0.90},
+        {"name": "Harici test yakalama (FPR ≤ %5 iken)", "target": "≥ %85",
+         "actual": f"{_pct(float(ext['recall']))} (FPR {_pct(float(ext['fpr']))})", "met": float(ext["recall"]) >= 0.85 and float(ext["fpr"]) <= 0.05},
+        {"name": "Gerçek QR: normal QR'da yanlış alarm", "target": "≤ %5 (≥ 200 QR)",
+         "actual": f"{len(false_alarms)}/{len(normal)} = {_pct(len(false_alarms) / len(normal))}",
+         "met": len(false_alarms) / len(normal) <= 0.05 if len(normal) >= 200 else False,
+         "note": None if len(normal) >= 200 else f"Kümede yalnızca {len(normal)} QR var; ölçüt için en az 200 gerekli."},
+        {"name": "QR görüntülerinde zararlı yakalama", "target": "≥ %80",
+         "actual": f"{_pct(float(img['recall']))} (Mendeley, 227 zararlı)", "met": float(img["recall"]) >= 0.80},
+        {"name": "Kalibrasyon (iç test ECE)", "target": "≤ 0,05", "actual": f"{float(test['ece']):.3f}".replace(".", ","),
+         "met": float(test["ece"]) <= 0.05, "note": f"UCI kümesinde ECE {float(v15['uci']['ece']):.3f}".replace(".", ",")},
+        {"name": "LR / RF / XGBoost karşılaştırması", "target": "aynı veri, CV, istatistiksel test",
+         "actual": "yok; yalnızca SVM adayları ve V11–V15 sürümleri karşılaştırıldı", "met": False},
+        {"name": "Yeniden üretilebilirlik", "target": "tek komutla aynı model",
+         "actual": "eğitim kodu (train.py, data.py) ve veri pakette yok; yalnızca SHA-256 kilidi var", "met": False},
+        {"name": "Kısayol denetimi (eğitim verisi)", "target": "yapısal AUC ≤ 0,70",
+         "actual": "ölçülemedi: eğitim verisi pakette yok", "met": None},
+    ]
+
+    met = sum(1 for g in goals if g["met"] is True)
     report = {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "is_demo": False,
-        "title": "V8 metin modeli – PhreshPhish harici test kümesi",
+        "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
         "generated_at": date.today().isoformat(),
         "notes": (
-            _real_qr_summary(model, float(meta["threshold"])) + " "
-            f"Zararlı tahmini = 'yüksek risk' (skor ≥ {info['high_threshold']}); 'belirsiz' sonuçlar "
-            f"({phish['belirsiz']} oltalama, {normal['belirsiz']} normal) tespit sayılmadı. "
-            f"Ayrıca yalnız normal bağlantılardan oluşan sitemap aday kümesinde {sitemap['yuksek']}/{sitemap['n']} "
-            f"bağlantı (%{100 * sitemap['yuksek'] / sitemap['n']:.1f}) yüksek risk aldı. "
-            "Normal etiketler geçicidir, kesin doğrulanmamıştır. Skor kalibre edilmiş bir olasılık değildir; "
-            "model teslim notunda 'deployment_ready: false' olarak işaretlidir. ROC eğrisi için gereken satır "
-            "düzeyindeki skorlar teslim paketinde olmadığından ROC gösterilmez."
+            f"Kabul durumu: {len(goals)} hedeften {met} tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' "
+            "olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde "
+            f"karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği {predictor.threshold:.4f} (sabit, test sonrası "
+            "değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır."
         ),
         "dataset": {
-            "description": (
-                f"PhreshPhish referans kümesi: {phish['n']} oltalama, {normal['n']} normal bağlantı "
-                "(geçersiz URL'ler ayıklandıktan sonra)"
-            ),
-            "train_size": int(info["records"]),
-            "test_size": total,
-            "positive_ratio": round((tp + fn) / total, 6),
-            "split_strategy": "Eğitimden bağımsız harici test kümesi",
+            "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır",
+            "train_size": TRAIN_SIZE,
+            "test_size": int(test["n"]),
+            "positive_ratio": round((t_tp + t_fn) / int(test["n"]), 6),
+            "split_strategy": "Kayıtlı alan adı düzeyinde gruplu bölme (yerel PSL)",
         },
-        "models": [
-            {
-                "id": "v8_metin",
-                "name": "V8 Metin Modeli",
-                "metrics": {
-                    "accuracy": round((tp + tn) / total, 6),
-                    "precision": round(precision, 6),
-                    "recall": round(recall, 6),
-                    "f1": round(2 * precision * recall / (precision + recall), 6),
-                    "false_positive_rate": round(fp / (fp + tn), 6),
-                },
-                "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
-                "feature_importance": _top_ngrams(model),
-            }
-        ],
+        "models": models,
+        "evaluations": evaluations,
+        "real_qr_tests": real,
+        "goals": goals,
     }
     OUT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    m = report["models"][0]["metrics"]
-    print(f"V8: acc={m['accuracy']:.4f} prec={m['precision']:.4f} rec={m['recall']:.4f} f1={m['f1']:.4f} fpr={m['false_positive_rate']:.4f}")
-    print(f"(tn={tn}, fp={fp}, fn={fn}, tp={tp}) -> {OUT_FILE}")
+    print(f"Hedefler: {met}/{len(goals)} karşılandı. Gerçek QR yanlış alarm: {len(false_alarms)}/{len(normal)}")
+    for t in real:
+        print(f"  {'✓' if t['correct'] else '✗'} {t['score']:.3f} {t['prediction']:9s} {t['source']}")
+    print(f"-> {OUT_FILE}")
     return 0
 
 

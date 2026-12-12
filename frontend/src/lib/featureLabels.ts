@@ -39,6 +39,9 @@ export const FEATURE_LABELS: Record<string, string> = {
   domain_age_days: 'Alan adı yaşı (gün)',
   host_text: 'Sunucu adı (modele giden metin)',
   route_text: 'Yol ve sorgu (modele giden metin)',
+  kanonik_sunucu: 'Sunucu adı (www. atılmış)',
+  kanonik_yol: 'Yol',
+  kanonik_sorgu: 'Sorgu (utm_* atılmış)',
 }
 
 export function featureLabel(name: string): string {

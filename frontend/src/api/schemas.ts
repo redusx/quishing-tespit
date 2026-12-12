@@ -81,6 +81,39 @@ export const modelReportSchema = z.object({
   feature_importance: z.array(topFeatureSchema).nullish(),
 })
 
+export const evaluationSetSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().nullish(),
+  n: z.number().int().nonnegative(),
+  tp: z.number().int().nonnegative(),
+  fn: z.number().int().nonnegative(),
+  tn: z.number().int().nonnegative(),
+  fp: z.number().int().nonnegative(),
+  recall: probability,
+  false_positive_rate: probability,
+  roc_auc: probability.nullish(),
+  brier: probability.nullish(),
+  ece: probability.nullish(),
+})
+
+export const realQrTestSchema = z.object({
+  source: z.string(),
+  url: z.string(),
+  expected: z.enum(['normal', 'zararlı']),
+  score: probability,
+  prediction: z.enum(['malicious', 'benign', 'uncertain']),
+  correct: z.boolean(),
+})
+
+export const goalSchema = z.object({
+  name: z.string(),
+  target: z.string(),
+  actual: z.string(),
+  met: z.boolean().nullish(),
+  note: z.string().nullish(),
+})
+
 export const metricsReportSchema = z.object({
   schema_version: z.string(),
   /** true ise arayüz bu verinin gerçek deney sonucu olmadığını açıkça gösterir */
@@ -98,12 +131,21 @@ export const metricsReportSchema = z.object({
     })
     .nullish(),
   models: z.array(modelReportSchema).min(1),
+  /** Çalışan modelin farklı test kümelerindeki sonuçları */
+  evaluations: z.array(evaluationSetSchema).nullish(),
+  /** Telefonla okutulmuş gerçek QR kodların sonuçları */
+  real_qr_tests: z.array(realQrTestSchema).nullish(),
+  /** Bitirme kabul ölçütleri */
+  goals: z.array(goalSchema).nullish(),
 })
 
 export type MetricsReport = z.infer<typeof metricsReportSchema>
 export type ModelReport = z.infer<typeof modelReportSchema>
 export type ModelMetrics = z.infer<typeof modelMetricsSchema>
 export type ConfusionMatrix = z.infer<typeof confusionMatrixSchema>
+export type EvaluationSet = z.infer<typeof evaluationSetSchema>
+export type RealQrTest = z.infer<typeof realQrTestSchema>
+export type Goal = z.infer<typeof goalSchema>
 
 export function describeIssues(error: z.ZodError): string {
   return error.issues

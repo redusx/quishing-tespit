@@ -25,7 +25,7 @@ def test_gercek_model_ve_metrik_entegrasyonu(monkeypatch):
         assert health.status_code == 200
         h = health.json()
         assert h["model_loaded"] is True
-        assert h["model_name"].startswith("V8")
+        assert h["model_name"].startswith("V15")
         assert h["metrics_available"] is True
 
         analyze = client.post("/api/analyze", json={"url": "https://www.google.com"})
@@ -33,14 +33,15 @@ def test_gercek_model_ve_metrik_entegrasyonu(monkeypatch):
         body = analyze.json()
         assert body["prediction"] in {"malicious", "benign", "uncertain"}
         assert 0.0 <= body["malicious_probability"] <= 1.0
-        assert set(body["features"]) == {"host_text", "route_text"}
+        assert set(body["features"]) == {"kanonik_sunucu", "kanonik_yol", "kanonik_sorgu"}
         assert body["explanation_type"] is None
 
         metrics = client.get("/api/metrics")
         assert metrics.status_code == 200
         m = metrics.json()
         assert m["is_demo"] is False
-        assert [model["name"] for model in m["models"]] == ["V8 Metin Modeli"]
+        assert m["models"][0]["name"] == "V15 (çalışan model)"
+        assert m["goals"] and m["real_qr_tests"] and m["evaluations"]
 
 
 @pytest.mark.parametrize(
@@ -55,3 +56,15 @@ def test_v8_yollu_marka_sayfalarini_zararli_saymaz(url):
     with TestClient(create_app(settings)) as client:
         body = client.post("/api/analyze", json={"url": url}).json()
     assert body["prediction"] != "malicious", body
+
+
+def test_v15_www_eklemek_skoru_degistirmez():
+    """V8'in hatası: www. olmayan sunucuları zararlı sayıyordu."""
+    settings = get_settings()
+    if not (settings.model_dir / "model.joblib").exists():
+        pytest.skip("model.joblib mevcut değil")
+    with TestClient(create_app(settings)) as client:
+        a = client.post("/api/analyze", json={"url": "https://google.com"}).json()
+        b = client.post("/api/analyze", json={"url": "https://www.google.com"}).json()
+    assert a["malicious_probability"] == pytest.approx(b["malicious_probability"])
+    assert a["prediction"] == b["prediction"] == "benign"
