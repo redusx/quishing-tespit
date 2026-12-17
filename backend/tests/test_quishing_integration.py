@@ -68,3 +68,30 @@ def test_v15_www_eklemek_skoru_degistirmez():
         b = client.post("/api/analyze", json={"url": "https://www.google.com"}).json()
     assert a["malicious_probability"] == pytest.approx(b["malicious_probability"])
     assert a["prediction"] == b["prediction"] == "benign"
+
+
+def _client_or_skip():
+    settings = get_settings()
+    if not (settings.model_dir / "model.joblib").exists():
+        pytest.skip("model.joblib mevcut değil")
+    return TestClient(create_app(settings))
+
+
+def test_v15_uc_bantli_karar():
+    """Eşik altı ama 0,66 üstü skorlar 'şüpheli' (uncertain) olur; zararlı eşiği değişmez."""
+    with _client_or_skip() as client:
+        puma = client.post("/api/analyze", json={"url": "https://www.puma.com/?T3P5WQNM00254"}).json()
+        google = client.post("/api/analyze", json={"url": "https://google.com"}).json()
+    assert 0.66 <= puma["malicious_probability"] < puma["threshold"]
+    assert puma["prediction"] == "uncertain"
+    assert google["prediction"] == "benign"
+
+
+def test_v15_ters_bolu_en_az_supheli():
+    """Ters bölü içeren bağlantı 422 yerine tarayıcının açacağı haliyle skorlanır ve en az şüpheli olur."""
+    with _client_or_skip() as client:
+        r = client.post("/api/analyze", json={"url": "https://google.com\\arama"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["prediction"] in {"uncertain", "malicious"}
+    assert "ters bölü" in body["features"]["uyari"]

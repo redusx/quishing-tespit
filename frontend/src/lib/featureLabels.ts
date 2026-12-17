@@ -42,6 +42,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   kanonik_sunucu: 'Sunucu adı (www. atılmış)',
   kanonik_yol: 'Yol',
   kanonik_sorgu: 'Sorgu (utm_* atılmış)',
+  uyari: 'Uyarı',
 }
 
 export function featureLabel(name: string): string {

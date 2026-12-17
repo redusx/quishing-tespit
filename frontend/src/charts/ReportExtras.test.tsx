@@ -46,3 +46,24 @@ describe('rapor ek bölümleri', () => {
     expect(within(table).getByText('1/50')).toBeInTheDocument()
   })
 })
+
+describe('literatür karşılaştırması', () => {
+  it('doğruluğa göre sıralar ve literatürü geçen sonucu vurgular', async () => {
+    const { BenchmarkTable } = await import('./BenchmarkTable')
+    render(
+      <BenchmarkTable
+        benchmark={{
+          id: 'x', name: 'Kıyas', protocol: 'rastgele %80/%20',
+          rows: [
+            { model: 'LightGBM', source: 'Makale', ours: false, accuracy: 0.83, link: 'https://arxiv.org/abs/1' },
+            { model: 'Bizim', source: 'Bu proje', ours: true, accuracy: 0.97 },
+          ],
+        }}
+      />,
+    )
+    const rows = within(screen.getByTestId('benchmark-x')).getAllByRole('row')
+    expect(rows[1]).toHaveTextContent('Bizim')
+    expect(within(rows[1]).getByText('Bu proje')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Makale' })).toHaveAttribute('href', 'https://arxiv.org/abs/1')
+  })
+})

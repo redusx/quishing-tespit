@@ -31,8 +31,9 @@ export const VERDICT_STYLES: Record<Verdict, VerdictStyle> = {
     track: 'bg-safe-line/60',
   },
   uncertain: {
-    title: 'Belirsiz',
-    description: 'Model kesin bir karar veremedi. Bağlantıyı açmadan önce kaynağını başka bir yoldan doğrulayın.',
+    title: 'Şüpheli',
+    description:
+      'Model bu bağlantıda risk görüyor ama zararlı demek için yeterince emin değil. Açmadan önce kaynağını başka bir yoldan doğrulayın; giriş bilgisi veya ödeme girmeyin.',
     band: 'bg-caution-soft border-caution-line',
     text: 'text-caution',
     fill: 'bg-caution',

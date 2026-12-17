@@ -111,7 +111,7 @@ export function EvaluationsTable({ evaluations }: { evaluations: EvaluationSet[]
 const VERDICT = {
   malicious: { text: 'Zararlı', cls: 'text-danger' },
   benign: { text: 'Eşik altı', cls: 'text-safe' },
-  uncertain: { text: 'Belirsiz', cls: 'text-caution' },
+  uncertain: { text: 'Şüpheli', cls: 'text-caution' },
 } as const
 
 /** Telefonla okutulmuş gerçek QR kodların çalışan modeldeki sonucu */

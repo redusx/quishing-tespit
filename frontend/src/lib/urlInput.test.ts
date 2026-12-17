@@ -56,4 +56,13 @@ describe('checkUrl', () => {
     const check = checkUrl('https://türkiye-giriş.com/')
     expect(check.ok && check.parts.hasPunycode).toBe(true)
   })
+
+  it('ters bölüyü tarayıcı gibi "/" yapmaz, metni olduğu gibi gönderir', () => {
+    const check = checkUrl('paypal.com\\giris\\dogrula')
+    expect(check.ok).toBe(true)
+    if (check.ok) {
+      expect(check.url).toBe('https://paypal.com\\giris\\dogrula')
+      expect(check.parts.hostname).toBe('paypal.com')
+    }
+  })
 })

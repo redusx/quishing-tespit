@@ -5,6 +5,7 @@ import type { AppConfig } from '../config'
 import { ConfusionMatrix } from '../charts/ConfusionMatrix'
 import { FeatureImportanceChart, GroupedMetricsChart, RocChart, SingleMetricChart } from '../charts/MetricsCharts'
 import { MetricsTable } from '../charts/MetricsTable'
+import { BenchmarkTable } from '../charts/BenchmarkTable'
 import { EvaluationsTable, GoalsTable, RealQrTable } from '../charts/ReportExtras'
 import { METRIC_LABELS, seriesColor } from '../charts/chartTheme'
 import { Spinner } from '../components/icons'
@@ -180,6 +181,24 @@ function MetricsReportView({ data }: { data: LoadedMetrics }) {
           </div>
         ) : null}
       </section>
+
+      {report.benchmarks && report.benchmarks.length > 0 ? (
+        <section aria-labelledby="literature-title">
+          <h2 id="literature-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
+            Literatürle karşılaştırma
+          </h2>
+          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
+            Aynı işi yapan yayımlanmış çalışmaların kullandığı veri setlerinde, onların bölme yöntemiyle ölçülen sonuçlar.
+            Literatür satırları makalelerden alınmıştır; bizim satırlarımız backend/scripts/benchmark ile yeniden üretilebilir.
+            Ayrıntı ve kaynaklar: docs/LITERATUR_KARSILASTIRMA.md.
+          </p>
+          <div className="mt-4 space-y-8">
+            {report.benchmarks.map((b) => (
+              <BenchmarkTable key={b.id} benchmark={b} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {report.goals && report.goals.length > 0 ? (
         <section aria-labelledby="goals-title">

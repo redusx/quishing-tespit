@@ -26,6 +26,40 @@ COMPARISON_CSV = V15_DIR / "comparison.csv"
 GATE_TXT = V15_DIR / "gate.txt"
 REAL_QR_CSV = BACKEND_DIR / "metrics" / "gercek_qr_kabul_testi.csv"
 TEMPORAL_CSV = BACKEND_DIR / "metrics" / "dis_kumeler" / "hyphen_quishing_2026.csv"
+BENCH_DIR = BACKEND_DIR / "metrics" / "benchmark"
+
+# Yayımlanmış sonuçlar (docs/LITERATUR_KARSILASTIRMA.md, rapor/literatur_tablosu.csv)
+TRAD = "https://arxiv.org/abs/2505.03451"
+MDPI = "https://www.mdpi.com/2079-9292/15/23/5487"
+LITERATURE = {
+    "trad_chehab": [
+        dict(model="LightGBM (QR pikselleri)", source="Trad & Chehab 2025", accuracy=0.8293, f1=0.8214, roc_auc=0.9106,
+             note="Makaledeki en iyi model", link=TRAD),
+        dict(model="XGBoost (QR pikselleri)", source="Trad & Chehab 2025", accuracy=0.8258, f1=0.8184, roc_auc=0.9083, link=TRAD),
+        dict(model="CNN (QR pikselleri)", source="MDPI Electronics 2026", accuracy=0.8111, roc_auc=0.8951, link=MDPI),
+    ],
+    "phiusiil": [
+        dict(model="XGBoost (QR pikselleri)", source="MDPI Electronics 2026", accuracy=0.9944, link=MDPI),
+        dict(model="CNN (QR pikselleri)", source="MDPI Electronics 2026", accuracy=0.9918, roc_auc=0.9968,
+             note="Test alan adlarının %22,7'si eğitimde de var", link=MDPI),
+    ],
+}
+BENCH_INFO = {
+    "trad_chehab": ("Trad & Chehab quishing veri seti",
+                    "9.987 QR (PhishStorm URL'lerinden üretilmiş, CC-BY-4.0); literatürün herkese açık tek quishing kıyas seti. "
+                    "Bizim satırlarımızda QR'lar çözülüp URL'ye bakıldı."),
+    "phiusiil": ("PhiUSIIL (MDPI örneklemi)",
+                 "9.794 URL. Bu kümede normal URL'lerin %100'ü https://www. ile başlıyor; şemayı gören model bu kısayolu öğrenir."),
+}
+OUR_ROWS = [  # (protokol, sonuç anahtarı, gösterilecek ad, not)
+    ("random", "V15 mimarisi (karakter TF-IDF + LinearSVC)", "V15 mimarisi (çözülmüş URL)", None),
+    ("random", "Ham URL (şema + www dahil) + LinearSVC", "Ham URL + LinearSVC", "Şema ve www dahil: kısayolu da öğrenir; çalışan modelde kullanılmıyor"),
+    ("random", "Lojistik regresyon (karakter TF-IDF)", "Lojistik regresyon", None),
+    ("random", "XGBoost (52 sözcüksel özellik)", "XGBoost (52 sözcüksel özellik)", None),
+    ("random", "Random Forest (52 sözcüksel özellik)", "Random Forest (52 sözcüksel özellik)", None),
+    ("grouped", "V15 mimarisi (karakter TF-IDF + LinearSVC)", "V15 mimarisi, alan adına göre gruplu bölme", "Daha zor: testteki siteler eğitimde hiç yok"),
+    ("zeroshot", "V15 (çalışan model, yeniden eğitim yok)", "Çalışan V15, bu veriyle hiç eğitilmeden", "Eşik 0,916"),
+]
 MODEL_DIR = BACKEND_DIR / "models"
 OUT_FILE = BACKEND_DIR / "metrics" / "experiment_results.json"
 
@@ -109,6 +143,8 @@ def _temporal(predictor: V15Predictor) -> dict | None:
     y = np.array([1 if r["label"] == "phishing" else 0 for r in rows])
     p = np.array([predictor.score(r["url"]) for r in rows])
     pred = p >= predictor.threshold
+    lower = predictor.uncertain_lower
+    warn = p >= (lower if lower is not None else predictor.threshold)
     tp, fn = int((pred & (y == 1)).sum()), int((~pred & (y == 1)).sum())
     tn, fp = int((~pred & (y == 0)).sum()), int((pred & (y == 0)).sum())
     return {
@@ -119,7 +155,31 @@ def _temporal(predictor: V15Predictor) -> dict | None:
         "recall": round(tp / (tp + fn), 6), "false_positive_rate": round(fp / (fp + tn), 6),
         "roc_auc": round(float(roc_auc_score(y, p)), 6), "brier": round(float(((p - y) ** 2).mean()), 6),
         "ece": round(_ece(y, p), 6),
+        "warn_recall": round(float(warn[y == 1].mean()), 6),
+        "warn_fpr": round(float(warn[y == 0].mean()), 6),
     }
+
+
+def _benchmarks() -> list[dict]:
+    out = []
+    for bid, lit in LITERATURE.items():
+        path = BENCH_DIR / f"{bid}_sonuc.json"
+        if not path.exists():
+            continue
+        res = json.loads(path.read_text(encoding="utf-8"))["protocols"]
+        rows = [dict(ours=False, **r) for r in lit]
+        for proto, key, label, note in OUR_ROWS:
+            m = res.get(proto, {}).get("models", {}).get(key)
+            if not m:
+                continue
+            rows.append(dict(model=label, source="Bu proje", ours=True, accuracy=round(m["accuracy"][0], 4),
+                             accuracy_std=round(m["accuracy"][1], 4) or None, f1=round(m["f1"][0], 4),
+                             roc_auc=round(m["roc_auc"][0], 4), note=note))
+        name, desc = BENCH_INFO[bid]
+        out.append(dict(id=bid, name=name, description=desc,
+                        protocol="Makalelerle aynı: katmanlı rastgele %80/%20. Bizim satırlarımız 5 tohumun ortalaması.",
+                        rows=rows))
+    return out
 
 
 def _www_invariant(predictor: V15Predictor, urls: list[str]) -> bool:
@@ -173,7 +233,7 @@ def main() -> int:
 
     temporal = _temporal(predictor)
     if temporal:
-        evaluations.append(temporal)
+        evaluations.append({k: v for k, v in temporal.items() if not k.startswith("warn_")})
 
     # 3. Gerçek QR kabul testi (canlı skor)
     real = _real_qr(predictor)
@@ -197,7 +257,9 @@ def main() -> int:
         *([{"name": "Zaman testi: eğitimden sonra çıkan oltalama", "target": "yakalama ≥ %85, FPR ≤ %5",
              "actual": f"{_pct(temporal['recall'])} (FPR {_pct(temporal['false_positive_rate'])}, {temporal['tp'] + temporal['fn']} oltalama)",
              "met": temporal["recall"] >= 0.85 and temporal["false_positive_rate"] <= 0.05,
-             "note": "Hyphen 2026 kümesi; en çok kaçan tür typosquatting"}] if temporal else []),
+             "note": (f"Hyphen 2026 kümesi; en çok kaçan tür typosquatting. Şüpheli bandı dahil (skor ≥ {f'{predictor.uncertain_lower:.2f}'.replace('.', ',')}) "
+                      f"uyarı oranı {_pct(temporal['warn_recall'])}, normal bağlantılarda uyarı {_pct(temporal['warn_fpr'])}"
+                      ) if predictor.uncertain_lower else "Hyphen 2026 kümesi; en çok kaçan tür typosquatting"}] if temporal else []),
         {"name": "Gerçek QR: normal QR'da yanlış alarm", "target": "≤ %5 (≥ 200 QR)",
          "actual": f"{len(false_alarms)}/{len(normal)} = {_pct(len(false_alarms) / len(normal))}",
          "met": len(false_alarms) / len(normal) <= 0.05 if len(normal) >= 200 else False,
@@ -237,6 +299,7 @@ def main() -> int:
         "evaluations": evaluations,
         "real_qr_tests": real,
         "goals": goals,
+        "benchmarks": _benchmarks(),
     }
     OUT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Hedefler: {met}/{len(goals)} karşılandı. Gerçek QR yanlış alarm: {len(false_alarms)}/{len(normal)}")

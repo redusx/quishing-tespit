@@ -9,8 +9,15 @@ models/ klasöründe gerekenler:
     lock.json          model.joblib SHA-256 değeri ve eşik; eşleşmezse model yüklenmez
     model_meta.json    {"model_type": "v15_bundle", "model_name", "model_version"}
 
-Model iki durum döndürür: eşik üstü "alert" (zararlı) ve eşik altı "below_threshold". Eşik altı,
-"güvenli" anlamına gelmez; model paketi deployment_ready=false olarak işaretlidir.
+Karar üç banttır:
+    skor ≥ eşik (0,9157)                    → "malicious" (zararlı)
+    uncertain_lower ≤ skor < eşik           → "uncertain" (şüpheli; model_meta.json → uncertain_lower)
+    skor < uncertain_lower                  → "benign"
+Eşik altı "güvenli" anlamına gelmez; model paketi deployment_ready=false olarak işaretlidir.
+
+Standart dışı URL kuralı: V15'in ayrıştırıcısı ters bölü (\\) içeren bağlantıyı reddeder. Tarayıcılar ters bölüyü
+"/" gibi açtığı için bağlantı bu haliyle skorlanır ve karar en az "uncertain" olur. Trad & Chehab verisinde
+ayrıştırılamayan URL'lerin %94'ü oltalamaydı. Onarılamayan bağlantılar yine 422 döner.
 """
 
 from __future__ import annotations
@@ -44,6 +51,19 @@ class V15Predictor:
     def threshold(self) -> float:
         return float(self.bundle["threshold"])
 
+    @property
+    def uncertain_lower(self) -> float | None:
+        value = self.meta.get("uncertain_lower")
+        return None if value is None else float(value)
+
+    def _classify(self, probability: float) -> str:
+        if probability >= self.threshold:
+            return "malicious"
+        lower = self.uncertain_lower
+        if lower is not None and probability >= lower:
+            return "uncertain"
+        return "benign"
+
     @classmethod
     def load(cls, model_dir: Path, meta: dict[str, Any]) -> "V15Predictor":
         missing = [key for key in ("model_name", "model_version") if key not in meta]
@@ -55,6 +75,9 @@ class V15Predictor:
             bundle = v15_risk.verified_model(model_dir)
         except Exception as exc:  # noqa: BLE001 - nedeni sağlık uç noktasında gösterilir
             raise ModelNotAvailableError(f"V15 modeli yüklenemedi ({type(exc).__name__}: {exc})") from exc
+        lower = meta.get("uncertain_lower")
+        if lower is not None and not (0.0 < float(lower) < float(bundle["threshold"])):
+            raise ModelNotAvailableError("uncertain_lower 0 ile model eşiği arasında olmalı.")
         return cls(bundle=bundle, meta=meta)
 
     def score(self, url: str) -> float:
@@ -65,19 +88,34 @@ class V15Predictor:
         return float(v15_risk.score(self.bundle, [parts])[0])
 
     def predict(self, url: str) -> Prediction:
+        anomaly = None
         try:
-            host, path, query, _fragment, _port, _user = v15_risk.parts(url)
+            parts = v15_risk.parts(url)
         except (ValueError, UnicodeError) as exc:
-            raise V15InvalidUrlError("Model bu bağlantıyı ayrıştıramadı.") from exc
-        probability = self.score(url)
+            repaired = url.replace("\\", "/")
+            try:
+                parts = v15_risk.parts(repaired) if repaired != url else None
+            except (ValueError, UnicodeError):
+                parts = None
+            if parts is None:
+                raise V15InvalidUrlError("Model bu bağlantıyı ayrıştıramadı.") from exc
+            anomaly = "Bağlantıda ters bölü (\\) var; tarayıcı bunu / gibi açar. Oltalamada kullanılan bir gizleme yöntemi."
+        host, path, query, _fragment, _port, _user = parts
+        probability = float(v15_risk.score(self.bundle, [parts])[0])
         if not 0.0 <= probability <= 1.0:
             raise ValueError("Geçersiz model çıktısı")
+        prediction = self._classify(probability)
+        if anomaly and prediction == "benign":
+            prediction = "uncertain"
+        # Modelin gördüğü kanonik girdi: www. ve utm_* parametreleri atılmış hali
+        features: dict[str, str] = {"kanonik_sunucu": host, "kanonik_yol": "/" + path, "kanonik_sorgu": query or "—"}
+        if anomaly:
+            features["uyari"] = anomaly
         return Prediction(
-            prediction="malicious" if probability >= self.threshold else "benign",
+            prediction=prediction,
             malicious_probability=probability,
             threshold=self.threshold,
-            # Modelin gördüğü kanonik girdi: www. ve utm_* parametreleri atılmış hali
-            features={"kanonik_sunucu": host, "kanonik_yol": "/" + path, "kanonik_sorgu": query or "—"},
+            features=features,
             top_features=None,
             explanation_type=None,
         )

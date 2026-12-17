@@ -133,6 +133,30 @@ class RealQrTest(BaseModel):
     correct: bool
 
 
+class BenchmarkRow(BaseModel):
+    """Bir kıyas veri setinde bir modelin sonucu. ours=False: yayımlanmış çalışmadan alınan sayı."""
+
+    model: str
+    source: str
+    ours: bool
+    accuracy: Optional[Probability] = Field(default=None, ge=0, le=1)
+    accuracy_std: Optional[float] = None
+    f1: Optional[Probability] = Field(default=None, ge=0, le=1)
+    roc_auc: Optional[Probability] = Field(default=None, ge=0, le=1)
+    note: Optional[str] = None
+    link: Optional[str] = None
+
+
+class Benchmark(BaseModel):
+    """Literatürle aynı veri ve aynı bölme düzeninde karşılaştırma."""
+
+    id: str
+    name: str
+    description: Optional[str] = None
+    protocol: str
+    rows: list[BenchmarkRow]
+
+
 class Goal(BaseModel):
     """Bitirme kabul ölçütü ve modelin buna göre durumu. met=None: ölçülemedi."""
 
@@ -154,3 +178,4 @@ class MetricsReport(BaseModel):
     evaluations: Optional[list[EvaluationSet]] = None
     real_qr_tests: Optional[list[RealQrTest]] = None
     goals: Optional[list[Goal]] = None
+    benchmarks: Optional[list["Benchmark"]] = None

@@ -106,6 +106,26 @@ export const realQrTestSchema = z.object({
   correct: z.boolean(),
 })
 
+export const benchmarkRowSchema = z.object({
+  model: z.string(),
+  source: z.string(),
+  ours: z.boolean(),
+  accuracy: probability.nullish(),
+  accuracy_std: z.number().nullish(),
+  f1: probability.nullish(),
+  roc_auc: probability.nullish(),
+  note: z.string().nullish(),
+  link: z.string().nullish(),
+})
+
+export const benchmarkSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string().nullish(),
+  protocol: z.string(),
+  rows: z.array(benchmarkRowSchema),
+})
+
 export const goalSchema = z.object({
   name: z.string(),
   target: z.string(),
@@ -137,6 +157,7 @@ export const metricsReportSchema = z.object({
   real_qr_tests: z.array(realQrTestSchema).nullish(),
   /** Bitirme kabul ölçütleri */
   goals: z.array(goalSchema).nullish(),
+  benchmarks: z.array(benchmarkSchema).nullish(),
 })
 
 export type MetricsReport = z.infer<typeof metricsReportSchema>
@@ -146,6 +167,7 @@ export type ConfusionMatrix = z.infer<typeof confusionMatrixSchema>
 export type EvaluationSet = z.infer<typeof evaluationSetSchema>
 export type RealQrTest = z.infer<typeof realQrTestSchema>
 export type Goal = z.infer<typeof goalSchema>
+export type Benchmark = z.infer<typeof benchmarkSchema>
 
 export function describeIssues(error: z.ZodError): string {
   return error.issues

@@ -8,7 +8,7 @@ describe('ResultPanel', () => {
   it.each([
     ['malicious', 'Zararlı olabilir', 'bg-danger-soft'],
     ['benign', 'Normal görünüyor', 'bg-safe-soft'],
-    ['uncertain', 'Belirsiz', 'bg-caution-soft'],
+    ['uncertain', 'Şüpheli', 'bg-caution-soft'],
   ] as const)('%s sonucu doğru başlık ve renkle gösterilir', (verdict, title, bandClass) => {
     render(<ResultPanel result={makeResult({ verdict })} />)
     const panel = screen.getByTestId('result-panel')

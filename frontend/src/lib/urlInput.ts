@@ -84,7 +84,11 @@ export function checkUrl(input: string): UrlCheck {
   if (!isIp && !hostname.includes('.')) return fail('no-host')
   if (parsed.href.length > MAX_URL_LENGTH) return fail('too-long')
 
-  return { ok: true, url: parsed.href, parts: describeUrl(parsed, isIp), schemeAdded }
+  // Tarayıcı ters bölüyü (\\) sessizce "/" yapar. Bu, oltalamada kullanılan bir gizleme yöntemi olduğu için
+  // metin olduğu gibi gönderilir; backend bağlantıyı tarayıcının açacağı haliyle skorlar ve en az "şüpheli" der.
+  const url = raw.includes('\\') ? candidate : parsed.href
+  if (url.length > MAX_URL_LENGTH) return fail('too-long')
+  return { ok: true, url, parts: describeUrl(parsed, isIp), schemeAdded }
 }
 
 function describeUrl(url: URL, isIp: boolean): UrlParts {

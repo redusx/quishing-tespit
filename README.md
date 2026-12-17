@@ -6,9 +6,11 @@ Kullanıcı bir QR kod görseli yükler, kamerayla tarar veya bağlantıyı elle
 model sunucusuna gönderilir ve modelin zararlı olma olasılığı, kararı ve gerekçeleri gösterilir. Ayrı bir sayfada
 Logistic Regression, Random Forest ve XGBoost modellerinin deney sonuçları tablo ve grafiklerle karşılaştırılır.
 
-> **Durum ve yol haritası (8 Aralık 2026):** Şu an V8 metin modeli bağlı; gerçek QR kodlarında yanlış alarm oranı
-> yüksek. Hedef–durum karşılaştırması, gerçek dünyaya hazır model mimarisi ve görev dağılımı:
-> [docs/BITIRME_YOL_HARITASI.md](docs/BITIRME_YOL_HARITASI.md)
+> **Durum (16 Aralık 2026):** Şu an V15 modeli bağlı (karakter TF-IDF + LinearSVC, kalibre).
+> - Literatürle aynı veri ve düzende karşılaştırma (Trad & Chehab: %96,8 doğruluk, literatür %82,9) ve toparlama planı:
+>   [docs/LITERATUR_KARSILASTIRMA.md](docs/LITERATUR_KARSILASTIRMA.md)
+> - Hedef–durum karşılaştırması, gerçek dünyaya hazır model mimarisi ve görev dağılımı:
+>   [docs/BITIRME_YOL_HARITASI.md](docs/BITIRME_YOL_HARITASI.md)
 
 ```
 quishing-prototype/

@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "is_demo": false,
   "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
-  "generated_at": "2026-12-12",
+  "generated_at": "2026-12-16",
   "notes": "Kabul durumu: 12 hedeften 4 tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği 0.9157 (sabit, test sonrası değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır.",
   "dataset": {
     "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır",
@@ -267,7 +267,7 @@
       "url": "https://garanti.voultage.com",
       "expected": "normal",
       "score": 0.867943,
-      "prediction": "benign",
+      "prediction": "uncertain",
       "correct": true
     },
     {
@@ -275,7 +275,7 @@
       "url": "https://www.puma.com/?T3P5WQNM00254",
       "expected": "normal",
       "score": 0.764006,
-      "prediction": "benign",
+      "prediction": "uncertain",
       "correct": true
     }
   ],
@@ -315,7 +315,7 @@
       "target": "yakalama ≥ %85, FPR ≤ %5",
       "actual": "%64,4 (FPR %4,7, 846 oltalama)",
       "met": false,
-      "note": "Hyphen 2026 kümesi; en çok kaçan tür typosquatting"
+      "note": "Hyphen 2026 kümesi; en çok kaçan tür typosquatting. Şüpheli bandı dahil (skor ≥ 0,66) uyarı oranı %81,4, normal bağlantılarda uyarı %8,1"
     },
     {
       "name": "Gerçek QR: normal QR'da yanlış alarm",
@@ -354,6 +354,207 @@
       "target": "yapısal AUC ≤ 0,70",
       "actual": "ölçülemedi: eğitim verisi pakette yok",
       "met": null
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "trad_chehab",
+      "name": "Trad & Chehab quishing veri seti",
+      "description": "9.987 QR (PhishStorm URL'lerinden üretilmiş, CC-BY-4.0); literatürün herkese açık tek quishing kıyas seti. Bizim satırlarımızda QR'lar çözülüp URL'ye bakıldı.",
+      "protocol": "Makalelerle aynı: katmanlı rastgele %80/%20. Bizim satırlarımız 5 tohumun ortalaması.",
+      "rows": [
+        {
+          "ours": false,
+          "model": "LightGBM (QR pikselleri)",
+          "source": "Trad & Chehab 2025",
+          "accuracy": 0.8293,
+          "f1": 0.8214,
+          "roc_auc": 0.9106,
+          "note": "Makaledeki en iyi model",
+          "link": "https://arxiv.org/abs/2505.03451"
+        },
+        {
+          "ours": false,
+          "model": "XGBoost (QR pikselleri)",
+          "source": "Trad & Chehab 2025",
+          "accuracy": 0.8258,
+          "f1": 0.8184,
+          "roc_auc": 0.9083,
+          "link": "https://arxiv.org/abs/2505.03451"
+        },
+        {
+          "ours": false,
+          "model": "CNN (QR pikselleri)",
+          "source": "MDPI Electronics 2026",
+          "accuracy": 0.8111,
+          "roc_auc": 0.8951,
+          "link": "https://www.mdpi.com/2079-9292/15/23/5487"
+        },
+        {
+          "model": "V15 mimarisi (çözülmüş URL)",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.9676,
+          "accuracy_std": 0.0054,
+          "f1": 0.967,
+          "roc_auc": 0.9889,
+          "note": null
+        },
+        {
+          "model": "Ham URL + LinearSVC",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.9612,
+          "accuracy_std": 0.0025,
+          "f1": 0.9604,
+          "roc_auc": 0.9935,
+          "note": "Şema ve www dahil: kısayolu da öğrenir; çalışan modelde kullanılmıyor"
+        },
+        {
+          "model": "Lojistik regresyon",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.9636,
+          "accuracy_std": 0.0046,
+          "f1": 0.9628,
+          "roc_auc": 0.9876,
+          "note": null
+        },
+        {
+          "model": "XGBoost (52 sözcüksel özellik)",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.9003,
+          "accuracy_std": 0.0056,
+          "f1": 0.8984,
+          "roc_auc": 0.9617,
+          "note": null
+        },
+        {
+          "model": "Random Forest (52 sözcüksel özellik)",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8959,
+          "accuracy_std": 0.0075,
+          "f1": 0.8931,
+          "roc_auc": 0.9573,
+          "note": null
+        },
+        {
+          "model": "V15 mimarisi, alan adına göre gruplu bölme",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.9519,
+          "accuracy_std": 0.0157,
+          "f1": 0.9438,
+          "roc_auc": 0.9828,
+          "note": "Daha zor: testteki siteler eğitimde hiç yok"
+        },
+        {
+          "model": "Çalışan V15, bu veriyle hiç eğitilmeden",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8495,
+          "accuracy_std": null,
+          "f1": 0.8325,
+          "roc_auc": 0.9419,
+          "note": "Eşik 0,916"
+        }
+      ]
+    },
+    {
+      "id": "phiusiil",
+      "name": "PhiUSIIL (MDPI örneklemi)",
+      "description": "9.794 URL. Bu kümede normal URL'lerin %100'ü https://www. ile başlıyor; şemayı gören model bu kısayolu öğrenir.",
+      "protocol": "Makalelerle aynı: katmanlı rastgele %80/%20. Bizim satırlarımız 5 tohumun ortalaması.",
+      "rows": [
+        {
+          "ours": false,
+          "model": "XGBoost (QR pikselleri)",
+          "source": "MDPI Electronics 2026",
+          "accuracy": 0.9944,
+          "link": "https://www.mdpi.com/2079-9292/15/23/5487"
+        },
+        {
+          "ours": false,
+          "model": "CNN (QR pikselleri)",
+          "source": "MDPI Electronics 2026",
+          "accuracy": 0.9918,
+          "roc_auc": 0.9968,
+          "note": "Test alan adlarının %22,7'si eğitimde de var",
+          "link": "https://www.mdpi.com/2079-9292/15/23/5487"
+        },
+        {
+          "model": "V15 mimarisi (çözülmüş URL)",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8699,
+          "accuracy_std": 0.0051,
+          "f1": 0.8613,
+          "roc_auc": 0.929,
+          "note": null
+        },
+        {
+          "model": "Ham URL + LinearSVC",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.9947,
+          "accuracy_std": 0.0011,
+          "f1": 0.9947,
+          "roc_auc": 0.9976,
+          "note": "Şema ve www dahil: kısayolu da öğrenir; çalışan modelde kullanılmıyor"
+        },
+        {
+          "model": "Lojistik regresyon",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8751,
+          "accuracy_std": 0.0049,
+          "f1": 0.865,
+          "roc_auc": 0.9322,
+          "note": null
+        },
+        {
+          "model": "XGBoost (52 sözcüksel özellik)",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8339,
+          "accuracy_std": 0.0037,
+          "f1": 0.8168,
+          "roc_auc": 0.8766,
+          "note": null
+        },
+        {
+          "model": "Random Forest (52 sözcüksel özellik)",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8215,
+          "accuracy_std": 0.0066,
+          "f1": 0.8079,
+          "roc_auc": 0.8731,
+          "note": null
+        },
+        {
+          "model": "V15 mimarisi, alan adına göre gruplu bölme",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.8634,
+          "accuracy_std": 0.013,
+          "f1": 0.8432,
+          "roc_auc": 0.9193,
+          "note": "Daha zor: testteki siteler eğitimde hiç yok"
+        },
+        {
+          "model": "Çalışan V15, bu veriyle hiç eğitilmeden",
+          "source": "Bu proje",
+          "ours": true,
+          "accuracy": 0.7678,
+          "accuracy_std": null,
+          "f1": 0.7051,
+          "roc_auc": 0.8928,
+          "note": "Eşik 0,916"
+        }
+      ]
     }
   ]
 }
