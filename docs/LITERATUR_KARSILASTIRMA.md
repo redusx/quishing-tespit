@@ -14,7 +14,7 @@ Bu belge dört soruyu cevaplar:
 
 ## 1. Kısa cevap
 
-- **Aynı veri setinde, aynı bölme düzeninde literatürü geçiyoruz.** Herkese açık tek quishing kıyas verisinde
+- **Aynı veri setinde, aynı bölme düzeninde literatürü geçiyoruz.** Herkese açık bir quishing kıyas verisinde
   (Trad & Chehab, 9.987 QR) en iyi yayımlanmış sonuç **%82,9 doğruluk / AUC 0,913**. Bizim yöntemimiz **%96,8 / 0,989**.
   Hiç görmediği aynı alan adları testte olmasın diye daha zor bölündüğünde bile %95,2.
 - **"%99" bildiren çalışmalara da ulaşabiliyoruz, ama bu bir kısayol.** PhiUSIIL tabanlı kümede MDPI'nin CNN'i %99,18
@@ -72,7 +72,7 @@ Ayrıntılı tablo: `quishing-projesi/quishing-projesi/rapor/literatur_tablosu.c
 
 Betik: `backend/scripts/benchmark/trad_chehab_benchmark.py`. 5 tohum, ortalama ± std. Tüm modeller aynı bölmelerde.
 
-### 3.1 Trad & Chehab quishing verisi (9.987 QR, literatürün tek açık quishing kıyas seti)
+### 3.1 Trad & Chehab quishing verisi (9.987 QR, herkese açık quishing kıyas seti)
 
 QR'ların hepsi çözüldü ve URL'ye dönüştürüldü. V15'in ayrıştıramadığı 392 URL'nin 368'i oltalama; bunlar
 "geçersiz URL = şüpheli" kuralıyla zararlı sayıldı ve metrikler 9.987 satırın tamamı üzerinden hesaplandı.

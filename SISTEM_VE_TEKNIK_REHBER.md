@@ -1,7 +1,11 @@
 # Quishing Tespit Sistemi – Sıfırdan Herkes İçin Teknik Rehber ve Durum Raporu
 
 **Proje Adı:** QR Kod Tabanlı Kimlik Avı (Quishing) Saldırılarının Makine Öğrenmesi ile Tespiti  
-**Hazırlanma Amacı:** Teknik terimleri bilmeyen birinin bile sistemin tamamını, kullanılan teknolojileri, yapay zekâ modelinin nasıl eğitildiğini, başarısını ve proje hedeflerine ne kadar ulaşıldığını rahatça anlayabilmesi için hazırlanmış öğretici rehber.
+**Hazırlanma Amacı:** Teknik terimleri bilmeyen birinin bile sistemin tamamını, kullanılan teknolojileri, yapay zekâ modelinin nasıl eğitildiğini, başarısını ve proje hedeflerine ne kadar ulaşıldığını rahatça anlayabilmesi için hazırlanmış öğretici rehber.  
+**Son güncelleme:** 28 Aralık 2026 · **Çalışan model:** V15 (karakter TF-IDF + doğrusal SVM, kalibre)
+
+> Bu rehberin önceki sürümü ilk modelimiz V2'yi (Random Forest, %99,84) anlatıyordu. O modelin neden bırakıldığı
+> 6. bölümde.
 
 ---
 
@@ -12,10 +16,10 @@ Günlük hayatta kafelerde, otoparklarda, faturalarda veya e-postalarda **QR kod
 Saldırganlar bundan yararlanarak sahte banka, kargo veya e-Devlet giriş sayfalarına giden QR kodlar üretir. Buna **Quishing (QR Code + Phishing = QR Kod Tabanlı Kimlik Avı)** denir.
 
 **Bu proje ne yapıyor?**  
-Kullanıcının elindeki QR kodu **siteye hiç girmeden** güvenli bir şekilde okuyor, içindeki internet adresinin yazılış biçimine (uzunluğu, rakam oranı, şüpheli uzantılar vb.) bakıyor ve eğitilmiş bir **makine öğrenmesi modeline** sorarak şu kararı veriyor:
-- **Normal görünüyor** (düşük risk),
-- **Zararlı olabilir** (oltalama şüphesi),
-- **Belirsiz** (şüphe sınırı arasında kalırsa).
+Kullanıcının elindeki QR kodu **siteye hiç girmeden** güvenli bir şekilde okuyor, içindeki internet adresinin yazılışına (hangi harf parçalarından oluştuğuna ve nasıl göründüğüne) bakıyor ve eğitilmiş bir **makine öğrenmesi modeline** sorarak şu kararı veriyor:
+- **Normal görünüyor:** belirgin bir risk bulunmadı ("güvenli" demek değildir),
+- **Şüpheli:** risk var ama model emin değil,
+- **Zararlı olabilir:** oltalama olasılığı yüksek.
 
 ---
 
@@ -29,9 +33,9 @@ flowchart TD
     B --> C{"3. QR içindeki metin\nbir Web Adresi (URL) mi?"}
     C -- "Hayır (Wi-Fi, SMS, IBAN, Metin)" --> D["Modele gönderilmez.\nGenel güvenlik uyarısı gösterilir\n(Wi-Fi parolası gizlenir)"]
     C -- "Evet (http:// veya https://)" --> E["4. URL metni Backend (FastAPI)\nsunucusuna gönderilir"]
-    E --> F["5. Sunucu URL'yi parçalar ve\n14 adet sayısal özellik çıkarır\n(Hedef siteye ASLA bağlanmaz)"]
-    F --> G["6. Eğitilmiş Random Forest modeli\n0 ile 1 arasında risk olasılığı hesaplar"]
-    G --> H["7. Sonuç, risk yüzdesi ve etkili özellikler\nkullanıcı ekranında gösterilir"]
+    E --> F["5. Sunucu URL'yi sadeleştirir\n(https, www ve reklam etiketleri atılır)\n(Hedef siteye ASLA bağlanmaz)"]
+    F --> G["6. V15 modeli harf parçalarını puanlar\n0 ile 1 arasında risk puanı üretir"]
+    G --> H["7. Üç banttan biri seçilir:\nnormal, şüpheli ya da zararlı"]
 ```
 
 ### Bu Akışta Neden Güvenlik Açığı Olmaz?
@@ -71,158 +75,186 @@ Klasör: `backend/`
 | **Uvicorn** | FastAPI sunucusunu ayağa kaldıran ve gelen istekleri karşılayan yüksek hızlı web sunucusu motoru. |
 | **Pydantic** | Sunucuya gelen URL'nin ve sunucudan çıkacak cevabın kurallara (örneğin en fazla 2048 karakter, sadece `http`/`https`) uygun olup olmadığını denetleyen kütüphane. |
 | **Joblib** | Eğitilmiş yapay zekâ modelini diske tek bir dosya (`model.joblib`) olarak kaydetmeye ve sunucu açılırken belleğe geri yüklemeye yarayan araç. |
-| **tldextract** | Çevrimdışı (internete bağlanmadan) URL'deki alt alan adı, alan adı ve `.com.tr` gibi uzantıları doğru şekilde ayıran Python kütüphanesi. |
+| **scikit-learn (1.6.1)** | V15 modelinin motoru: TF-IDF, doğrusal SVM ve kalibrasyon bu kütüphaneyle yapılır. Sürüm sabittir, çünkü model bu sürümle kaydedildi. |
+| **SHA-256 kilidi (`lock.json`)** | Model dosyasının parmak izi. Dosya değişmiş ya da bozulmuşsa sunucu modeli yüklemez. |
 
 ### C. Veri Hazırlama ve Yapay Zekâ Katmanı
-Klasörler: `quishing-projesi/` ve `Ogrenci3_Teslim_V2/`
+Klasörler: `quishing-projesi/` (veri), `quishingv15/` (çalışan modelin teslim paketi), `backend/scripts/` (ölçüm ve kıyas betikleri)
 
 | Teknoloji | Ne Demek / Ne İşe Yarar? |
 |---|---|
 | **pandas & numpy** | Yüz binlerce satırlık CSV veri tablolarını Excel gibi ama yüzlerce kat daha hızlı işleyen veri analizi kütüphaneleri. |
-| **scikit-learn (1.6.1)** | Makine öğrenmesi modelleri kurmak, veriyi bölmek (`GroupShuffleSplit`) ve başarı ölçmek için kullanılan temel yapay zekâ kütüphanesi. |
-| **XGBoost** | Karar ağaçlarını birbirinin hatasını düzeltecek şekilde art arda eğiten, tablo verilerinde çok yüksek başarı veren popüler makine öğrenmesi kütüphanesi. |
+| **scikit-learn (1.6.1)** | Model eğitmek, veriyi bölmek ve başarı ölçmek için kullanılan temel yapay zekâ kütüphanesi. |
+| **tldextract** | URL'deki alt alan adı, alan adı ve `.com.tr` gibi uzantıları internete bağlanmadan ayırır. Aynı sitenin hem eğitime hem teste düşmemesi için gereklidir. |
+| **XGBoost** | Karar ağaçlarını birbirinin hatasını düzeltecek şekilde art arda eğiten, tablo verilerinde güçlü bir kütüphane. Çalışan modelde yok; literatür kıyasında denendi, V16'da birleştirici olarak planlanıyor. |
 | **OpenCV & zxing-cpp** | Python tarafında QR görsellerini okumak, bulanık veya eğik QR'ları gri tona çevirip büyütüp netleştirerek test etmek için kullanılan görüntü işleme araçları. |
 
 ---
 
 ## 4. Veri Seti: Yapay Zekâ Neyi Görerek Öğrendi?
 
-Bir yapay zekâ modelinin iyi karar verebilmesi için hem çok sayıda **"Normal (Zararsız)"** hem de çok sayıda **"Oltalama (Zararlı)"** örnek görmesi gerekir.
+Bir modelin iyi karar verebilmesi için hem çok sayıda **normal** hem de çok sayıda **oltalama** örneği görmesi gerekir.
 
-### Kullanılan Kaynaklar
-Projede ana eğitim ve test verisi iki kaynaktan birleştirilerek hazırlanmıştır:
-1. **LegitPhish (Akademik Veri Seti – 2025):** Orijinalinde 101.219 URL içerir. Tekrarlayan kayıtlar, etiketi eksik olanlar ve bozuk adresler temizlendikten sonra **100.861 kayıt** projeye alınmıştır. *(Not: Orijinal yayında `0=Phishing, 1=Legitimate` iken projede kafa karışıklığını önlemek için `0=Normal, 1=Oltalama` olarak dönüştürülmüştür.)*
-2. **OpenPhish (Güncel Tehdit Beslemesi):** Gerçek oltalama bağlantıları yayınlayan bir tehdit istihbaratı kaynağıdır. Buradan **300 adet** oltalama adresi alınmıştır.
+### Çalışan modelin (V15) verisi
+V15 iki açık kaynakla eğitildi: **PhreshPhish** ve **Phish360**. Veri dört parçaya ayrıldı:
 
-**Toplam Ana Veri Seti (`ana_veri_seti.csv`):**
-- **Toplam kayıt:** 101.161 URL
-- **Normal (0):** 37.380 kayıt (%36,95)
-- **Oltalama (1):** 63.781 kayıt (%63,05)
+| Parça | Adres sayısı | Görevi | Benzetme |
+|---|---:|---|---|
+| Eğitim | 13.901 | Model ağırlıklarını buradan öğrenir | Ders kitabı |
+| Kalibrasyon | 3.162 | Ham puanı 0–1 arası riske çeviren eğri ayarlanır | Not çevirme cetveli |
+| Seçim | 2.348 | 12 aday model ve karar eşiği burada kıyaslanır | Deneme sınavı |
+| İç test | 3.603 | Sonuç burada ölçülür, eşik buna bakılarak değiştirilmez | Asıl sınav |
+
+*Eksik: V15'in eğitim kodu ve eğitim verisi henüz depoda değil; model tek komutla yeniden üretilemiyor.*
+
+### Projenin ilk veri seti (V2 dönemi)
+Öğrenci 1'in hazırladığı ana set iki kaynaktan oluşur:
+1. **LegitPhish (akademik veri seti, 2025):** 101.219 adresin temizlikten sonra kalan **100.861** kaydı.
+2. **OpenPhish (tehdit beslemesi):** **300** oltalama adresi.
+
+Toplam **101.161** adres: 37.380 normal (%36,95), 63.781 oltalama (%63,05). Bu set V2'nin eğitiminde kullanıldı.
+V15'in eğitiminde yoktur, çünkü içinde 6. bölümde anlatılan **kısayol** vardı.
 
 ### Neden USOM ve Tranco Eğitim Setine Katılmadı?
-Depoda günlük toplanan **477.784 adet USOM** (Ulusal Siber Olaylara Müdahale Merkezi) kaydı ve **10.000 adet Tranco** popüler alan adı da vardır. Ancak:
-- USOM listesinde oltalama dışında zararlı yazılım veya farklı engelli adresler de karışık bulunur ve saldırı türü her kayıt için tek tek doğrulanmamıştır.
-- Tranco listesi popüler siteleri sıralar ama listedeki her sitenin %100 güvenli olduğu garanti değildir.
-Bu yüzden ekip çok doğru bir bilimsel karar vererek bu iki kaynağı **ana eğitime karıştırmamış**, ayrı inceleme ve Türkiye odaklı analiz havuzu olarak tutmuştur.
+Depoda **477.784 USOM** kaydı ve **10.000 Tranco** popüler alan adı da var. Ancak USOM listesinde oltalama dışında zararlı
+yazılım adresleri de karışıktır ve saldırı türü tek tek doğrulanmamıştır. Tranco ise popülerliği sıralar, güvenliği
+garanti etmez. Bu yüzden ikisi de eğitim etiketi olarak kullanılmadı. Tranco sıralaması V16'da bir ipucu olarak kullanılacak.
 
 ### "Veri Sızıntısı" Nedir ve Nasıl Önlendi?
-Bir öğrencinin sınavda ezber yapmasını istemiyorsak, sınav sorularını çalışma sorularından ayırırız. Yapay zekâda da veri ikiye bölünür: **Eğitim Kümesi** (ders çalışma) ve **Test Kümesi** (sınav).
+Aynı sitenin iki sayfası (`ornek-banka.xyz/sayfa1` ve `ornek-banka.xyz/sayfa2`) biri eğitimde, diğeri testte olursa model
+siteyi ezberlediği için sınavda hile yapmış gibi yüksek puan alır. Buna **veri sızıntısı** denir.
 
-Ancak URL verisinde gizli bir tuzak vardır: Aynı zararlı web sitesinin iki farklı sayfası (`ornek-banka.xyz/sayfa1` ve `ornek-banka.xyz/sayfa2`) biri eğitimde diğeri testte olursa, model aslında siteyi ezberlediği için sınavda hile yapmış gibi yüksek puan alır. Buna **Veri Sızıntısı (Data Leakage)** denir.
-
-Bunu önlemek için `GroupShuffleSplit` yöntemi kullanılmıştır: Aynı **kayıtlı alan adı** (`kayitli_alan_adi`) tamamen ya eğitim kümesine ya da test kümesine konmuştur.
-- **Eğitim Kümesi:** 78.949 URL (50.332 benzersiz alan adı)
-- **Test Kümesi:** 22.212 URL (12.583 benzersiz alan adı)
-- **İki kümede ortak alan adı sayısı:** **0** (Sıfır veri sızıntısı!)
+Bunu önlemek için veri **kayıtlı alan adına göre** bölündü: bir sitenin bütün sayfaları ya eğitimdedir ya testte. İlk veri
+setinde de aynı kural uygulandı (78.949 eğitim, 22.212 test, ortak alan adı 0).
 
 ---
 
-## 5. Model Bir URL'ye Bakınca Neyi Ölçüyor? (14 Özellik)
+## 5. Model Bir URL'ye Bakınca Ne Görüyor?
 
-Bilgisayarlar kelimeleri doğrudan anlamaz; önce her URL adresini **14 adet sayıya** dönüştürmek gerekir. Örneğin `https://giris.ornekbank-dogrula.xyz/hesap?id=8f3a` adresi geldiğinde sistem şu 14 ölçümü yapar:
+V15 uzunluk ya da rakam sayısı gibi ölçümler yapmaz. Adresi **harf parçalarına** böler ve her parçaya öğrendiği puanı verir.
 
-| # | Özellik Adı | Ekrandaki Türkçe Adı | Basit Anlamı (Neden Önemli?) |
-|---|---|---|---|
-| 1 | `url_length` | URL uzunluğu | Adresteki toplam karakter sayısı. Oltalama adresleri genelde gizlenmek için çok uzun olur. |
-| 2 | `has_ip_address` | IP adresi içeriyor | Alan adı yerine `192.168.1.5` gibi doğrudan IP numarası kullanılmış mı? (1 = Evet, 0 = Hayır). |
-| 3 | `dot_count` | Nokta sayısı | Sunucu adında kaç tane `.` var? Çok fazla nokta sahte alt alan adlarına işaret edebilir. |
-| 4 | `url_entropy` | URL entropisi | Adresteki harf ve sayıların **rastgelelik / karmaşıklık derecesi**. Rastgele üretilmiş garip URL'lerde entropi yükselir. |
-| 5 | `token_count` | Token sayısı | URL noktalama işaretlerinden bölündüğünde ortaya çıkan parça (kelime) sayısı. |
-| 6 | `subdomain_count` | Alt alan adı sayısı | Örneğin `giris.guvenli.banka.xyz` adresinde ana alan adından önceki alt alan sayısı. |
-| 7 | `query_param_count` | Sorgu parametresi sayısı | `?id=8f3a&token=12` gibi `?` işaretinden sonraki veri parametrelerinin sayısı. |
-| 8 | `tld_length` | Uzantı (TLD) uzunluğu | `.com` (3), `.tr` veya `.online` (6) gibi son ekin uzunluğu. |
-| 9 | `path_length` | Yol uzunluğu | Alan adından sonraki `/hesap/giris/...` kısmının karakter uzunluğu. |
-| 10 | `has_hyphen_in_domain` | Alan adında tire (`-`) | Saldırganlar `garanti-giris.xyz` gibi taklit alan adlarında sıkça tire (`-`) kullanır. |
-| 11 | `number_of_digits` | Rakam sayısı | URL içinde toplam kaç tane `0-9` rakamı geçiyor? |
-| 12 | `suspicious_file_extension` | Şüpheli dosya uzantısı | Yol `.exe`, `.bat`, `.js`, `.zip` gibi zararlı olabilecek bir dosya uzantısıyla mı bitiyor? |
-| 13 | `domain_name_length` | Alan adı uzunluğu | Ana alan adının (`kayitli_alan_adi`) karakter uzunluğu. |
-| 14 | `percentage_numeric_chars` | Sayısal karakter oranı (%) | URL'nin yüzde kaçı rakamlardan oluşuyor? |
+| Adım | Ne yapılır | Örnek |
+|---|---|---|
+| 1. Sadeleştir | `https://`, `www.` ve `utm_…` reklam etiketleri atılır | `https://www.ornek.com.tr/Menu/?utm_source=afis&masa=12` → `ornek.com.tr /Menu ?masa=12` |
+| 2. Şeklini çıkar | Küçük harf `a`, büyük harf `A`, rakam `0` olur | `aaaaa.aaa.aa /Aaaa ?aaaa=00` |
+| 3. Parçala | 3 ile 7 karakterlik pencereler kaydırılır (n-gram); en sık 200.000 parça tutulur | `paypa1` → `pay`, `ayp`, `ypa`, `pa1` … |
+| 4. Tart | TF-IDF nadir parçayı öne çıkarır, doğrusal SVM her parçayı artı ya da eksi puanlar | `dhl` +1,29 · `.top` +1,10 · `.gov` −1,13 · `.edu` −0,83 |
+| 5. Çevir | Toplam puan kalibrasyonla 0–1 arası riske çevrilir | `https://www.turkiye.gov.tr/` → 0,001 |
 
-### Çok Önemli Bir Mühendislik Kararı: `https_flag` Neden Çıkarıldı?
-Veri setinde aslında 15. bir özellik daha vardı: `https_flag` (Adres `https://` ile mi başlıyor?). Ancak yapılan Keşifsel Veri Analizinde (EDA) şaşırtıcı bir durum fark edildi:
-- Veri setindeki **Normal** sitelerin **%100'ü** HTTPS kullanıyorken,
-- **Oltalama** sitelerinin yalnızca **%5,5'i** HTTPS kullanıyordu.
+**Karar bantları**
 
-Eğer bu özellik modele verilseydi, model diğer hiçbir şeye bakmadan *"HTTPS yoksa kesin zararlıdır, varsa kesin güvenlidir"* gibi tehlikeli bir kolaycılığa kaçacaktı. Oysa günümüzde saldırganların çoğu da ücretsiz HTTPS sertifikası almaktadır. Bu yüzden `https_flag` bilinçli olarak modelden **çıkarılmış** ve model kalan **14 özellik** ile eğitilmiştir (Deney B).
+| Risk puanı | Karar | Neden bu sınır? |
+|---|---|---|
+| 0,916 ve üstü | Zararlı olabilir | Seçim verisinde, her iki kaynakta da en çok %2 yanlış alarm şartıyla seçildi |
+| 0,66 – 0,916 | Şüpheli | Trad & Chehab ile PhiUSIIL'in normal adreslerinde en çok %10 uyarı verecek en düşük değer; Hyphen testine bakılmadı |
+| 0,66'nın altı | Normal görünüyor | Belirgin risk bulunmadı; garanti değildir |
+
+**Ters bölü kuralı:** `http://paypal.com\login` gibi adreslerde tarayıcı `\` işaretini `/` gibi açar. Bu bir gizleme
+yöntemidir; böyle adresler en az "şüpheli" sayılır.
+
+### Çok Önemli Bir Mühendislik Kararı: `https` ve `www` Neden Atıldı?
+İlk veri setinde normal adreslerin %100'ü `https` kullanıyor ve %99'u `www` ile başlıyordu; oltalamada bu oranlar %6,6 ve
+%1,1'di. Bu bilgi modele verilirse model oltalamayı değil, bu tesadüfü öğrenir. Gerçekte saldırganlar da ücretsiz `https`
+alabilir. Bu yüzden V15 bu bilgileri hiç görmez: `www` eklemek ya da çıkarmak puanı değiştirmez (6.574 çiftle denendi).
 
 ---
 
-## 6. Kullanılan Algoritmalar Nasıl Çalışır?
+## 6. Hangi Modeller Denendi, Neden V15?
 
-Projede üç farklı makine öğrenmesi algoritması karşılaştırılmaktadır. Bunları günlük hayattan benzetmelerle anlayalım:
+| Sürüm | Yöntem | Ne oldu? |
+|---|---|---|
+| **V2** | Random Forest (150 karar ağacı), 14 sayısal özellik | Kendi testinde %99,84. Gerçekte, adresinde `/tr/` gibi yol olan normal sitelere zararlı dedi |
+| **V8** | TF-IDF + lojistik regresyon | `www` ile başlamayan adresleri zararlı saydı; 5 gerçek QR'ın 4'ünde yanlış alarm |
+| **V11 – V14** | Ara sürümler | Aynı iç testte yakalama %41,7'den %70,0'a çıktı |
+| **V15** | Karakter TF-IDF + doğrusal SVM + kalibrasyon | **Çalışan model.** V14 ile aynı kararları verir; üstüne geniş bir denetim eklendi |
 
-### 1. Logistic Regression (Lojistik Regresyon) – *"Ağırlıklı Terazi"*
-Her özelliğe bir puan ağırlığı verir. Örneğin *"Rakam sayısı çoksa +3 risk puanı, uzun alan adıysa +2 risk puanı"* gibi her özelliği toplar ve sonucu %0 ile %100 arasında bir olasılığa çevirir. Basit, hızlı ve anlaşılırdır; ancak karmaşık kuralları (örneğin *"hem tire var hem de yol uzunsa risk çok artar"* gibi kombinasyonları) yakalamakta zorlanır.
+### %99,84 neden iyi haber değildi?
+İlk veri setinde normal adresler popüler site listesinden (`https://www.marka.com`), zararlılar tehdit listelerinden
+(`http://kotu.site/giris/x.php`) gelmişti. Yalnızca "başında `www` var mı?" sorusu iki sınıfı neredeyse kusursuz ayırıyordu
+(AUC 0,990). Test verisi de aynı kaynaktan geldiği için sınavda fark edilmedi. Buna **kısayol öğrenme** denir: sınava
+çalışmak yerine cevap anahtarının şeklini ezberleyen öğrenci gibi. Denetim betiği: `backend/scripts/kisayol_denetimi.py`.
 
-### 2. Random Forest (Rastgele Orman) – *"150 Uzmanlık Jürisi" (Seçilen Ana Model)*
-Tek bir karar ağacı yerine birbirinden farklı **150 adet karar ağacı** eğitilir. Her ağaç verinin farklı bir alt kümesine ve farklı özellik kombinasyonlarına bakarak karar verir. Yeni bir URL geldiğinde **150 ağacın hepsi oy kullanır**. Örneğin 122 ağaç "Zararlı", 28 ağaç "Normal" derse, model `122 / 150 = 0,813 (%81,3)` zararlı olasılığı üretir. %50 (`0,5`) eşiğinin üstünde olduğu için sonuç **"Zararlı olabilir"** çıkar.  
-- Ezberlemeye (overfitting) karşı dayanıklıdır ve bu projede hem en yüksek F1 skoruna hem de en az kaçırılan saldırıya ulaşan **ana model** olarak seçilip sisteme entegre edilmiştir.
+### Algoritmalar günlük hayattan benzetmelerle
+- **Lojistik regresyon, "ağırlıklı terazi":** Her ipucuna bir ağırlık verir, toplar, olasılığa çevirir.
+- **Random Forest, "150 kişilik jüri":** Birbirinden farklı karar ağaçları oy kullanır.
+- **XGBoost, "hatasından ders alan takım":** Ağaçlar sırayla eğitilir, her biri öncekinin hatasını düzeltir.
+- **Doğrusal SVM, "iki mahalle arasına çizilen sınır":** Sınırı, iki tarafa da en geniş boşluk kalacak yerden geçirir.
 
-### 3. XGBoost (Extreme Gradient Boosting) – *"Hatasından Ders Alan Takım"*
-Burada da yüzlerce karar ağacı vardır ama Random Forest'tan farklı olarak ağaçlar birbirinden bağımsız değil, **sırayla** çalışır. İlk ağaç bir hata yaptığında, ikinci ağaç özellikle o hatayı düzeltmeye odaklanır; üçüncü ağaç ikincinin hatalarını düzeltir. Tablo halindeki verilerde dünyanın en başarılı algoritmalarından biridir.
+**Dördü aynı veride karşılaştırıldı mı?** Trad & Chehab veri setinde evet: SVM %96,8, lojistik regresyon %96,4,
+XGBoost %90,0, Random Forest %89,6 (son ikisi 52 sayısal özellikle). İlk ikisinin farkı ölçüm oynaklığı kadardır; asıl
+farkı harf parçaları yaratır. **Kendi eğitim verimizde bu kıyas henüz yapılmadı.**
 
 ---
 
 ## 7. Başarı Ölçütleri (Metrikler) ve Gerçek Test Sonuçları
 
-Bir modelin sadece **"Doğruluk (%)"** oranına bakmak yanıltıcı olabilir. Örneğin 100 sitenin 99'u zararlıysa, her şeye "zararlı" diyen tembel bir model bile %99 doğru çıkar. Bu yüzden güvenlik projelerinde şu ölçütler birlikte incelenir:
+- **Doğruluk (Accuracy):** Tüm tahminlerin yüzde kaçı doğru? Sınıflar dengesizse yanıltır.
+- **Yakalama / Duyarlılık (Recall):** Gerçekten zararlı olanların yüzde kaçını bulduk?
+- **Kesinlik (Precision):** "Zararlı" dediklerimizin yüzde kaçı gerçekten zararlı?
+- **F1:** Kesinlik ile yakalamanın dengeli ortalaması.
+- **Yanlış alarm (FPR):** Normal adreslerin yüzde kaçına boşuna "zararlı" dedik?
+- **ROC-AUC:** Modelin sıralama gücü. 0,5 yazı tura, 1,0 kusursuz; eşikten bağımsızdır.
 
-- **Doğruluk (Accuracy):** Tüm tahminlerin yüzde kaçı doğru?
-- **Kesinlik (Precision):** Modelin *"Bu zararlı!"* dediklerinin gerçekten yüzde kaçı zararlı? (Yüksek olması yanlış alarmların az olduğunu gösterir.)
-- **Duyarlılık (Recall):** Gerçekten zararlı olan saldırıların yüzde kaçını yakalayabildi? (Güvenlikte en kritik ölçütlerden biridir; düşükse saldırı kaçıyor demektir.)
-- **F1 Skoru:** Kesinlik ve Duyarlılığın dengeli ortalamasıdır. İkisinin de aynı anda yüksek olmasını ölçer.
-- **Yanlış Alarm Oranı (FPR – False Positive Rate):** Normal (temiz) bir siteye yanlışlıkla *"Zararlı"* deme oranı. Çok yüksek olursa kullanıcılar sisteme güvenini kaybeder.
-- **ROC-AUC:** Modelin normal ve zararlı adresleri birbirinden ayırt etme gücünü 0 ile 1 arasında özetler (1,00 mükemmel ayırım demektir).
+### İç test: 3.603 adres, hiçbirinin sitesi eğitimde yok
 
-### Karmaşıklık Matrisi (Confusion Matrix) Nedir?
-Modelin **22.212 adet test URL'si** üzerinde yaptığı tahminleri 4 kutuya ayıran tablodur:
-- **TN (Doğru Normal):** Gerçekte normaldi, model de normal dedi.
-- **FP (Yanlış Alarm):** Gerçekte normaldi, ama model yanlışlıkla zararlı dedi.
-- **FN (Kaçırılan Saldırı):** Gerçekte zararlıydı, ama model normal sanıp kaçırdı *(En tehlikeli hata!)*.
-- **TP (Yakalanan Saldırı):** Gerçekte zararlıydı, model de başarıyla yakaladı.
+| | Model "zararlı" dedi | Model "zararlı" demedi |
+|---|---:|---:|
+| **Gerçekte zararlı** | 1.328 yakalandı (TP) | 568 kaçtı (FN) |
+| **Gerçekte normal** | 25 yanlış alarm (FP) | 1.682 doğru geçti (TN) |
 
-### Projedeki 3 Modelin Karşılaştırmalı Test Sonuçları (`test_verisi.csv` – 22.212 URL)
+Doğruluk %83,5 · kesinlik %98,2 · yakalama %70,0 · F1 0,817 · yanlış alarm %1,5 · AUC 0,974.
 
-*(Random Forest teslim edilen ana `optimize_model.joblib` modelidir; Logistic Regression ve XGBoost aynı 78.949 eğitim / 22.212 test verisi ve aynı 14 özellik üzerinde karşılaştırma amacıyla eğitilip ölçülmüştür.)*
+### Aynı model, farklı sınavlar
 
-| Model | Doğruluk | Kesinlik | Duyarlılık | F1 Skoru | Yanlış Alarm (FPR) | ROC-AUC | Doğru Normal (TN) | Yanlış Alarm (FP) | Kaçırılan (FN) | Yakalanan (TP) |
-|---|---|---|---|---|---|---|---|---|---|---|
-| **Logistic Regression** | %98,81 | %99,77 | %98,43 | %99,10 | %0,44 | 0,9991 | 7.402 | 33 | 232 | 14.545 |
-| **Random Forest (Ana Model)** | **%99,84** | %99,81 | **%99,95** | **%99,88** | %0,38 | 0,9998 | 7.407 | **28** | **7** | **14.770** |
-| **XGBoost** | %99,80 | **%99,82** | %99,89 | %99,85 | **%0,36** | **1,0000** | 7.408 | 27 | 17 | 14.760 |
+| Test | Adres | Yakalama | Yanlış alarm | Neyi ölçer |
+|---|---:|---:|---:|---|
+| İç test | 3.603 | %70,0 | %1,5 | Hiç görülmemiş siteler, eğitimle aynı kaynaklar |
+| Phish360 | 2.005 | %75,9 | %1,6 | Seçimde de bakılan tanılama kümesi |
+| PhreshPhish harici | 992 | %71,7 | %2,4 | Ayrı tutulmuş harici küme |
+| **Hyphen 2026** | 995 | **%64,4** | %4,7 | Yeni çıkan, kara listelerde olmayan oltalama |
+| Mendeley QR görselleri | 524 | %49,3 | %1,0 | QR resminden çözülen adresler; zararlı yazılım da içerir |
+| UCI PhiUSIIL | 171.903 | %39,2 | %2,1 | Bambaşka kaynaktan büyük akademik set |
 
-**Bu tablo ne anlatıyor?**
-- **Random Forest** 22.212 test adresinden **22.177 tanesini doğru** bilmiştir. 14.777 gerçek oltalama adresinden yalnızca **7 tanesini kaçırmış**, 7.435 normal adresin ise yalnızca **28 tanesine** yanlış alarm vermiştir.
-- **Logistic Regression** doğrusal bir model olduğu için 232 saldırıyı kaçırmış, ağaç tabanlı modeller (Random Forest ve XGBoost) çok daha yüksek başarı göstermiştir.
+Hyphen testinde "şüpheli" uyarıları da sayılınca yakalama **%81,4**, uyarı alan normal adres oranı %8,1 olur.
 
-### Çok Önemli Bilimsel Dürüstlük Notu (Sunumda Bilmeniz Gereken Kısıt!)
-> **Neden skorlar %99,84 gibi çok yüksek çıktı? Gerçek hayatta da her zaman %99,84 mü olur?**  
-> **Hayır.** Bunun nedeni eğitim ve test verisinin büyük çoğunluğunun (%99,7'sinin) aynı akademik veri setinden (**LegitPhish**) gelmesidir. Keşifsel Veri Analizinde (`EDA_RAPORU.md`) görüldüğü üzere:
-> - `LegitPhish` içindeki normal adreslerin çoğu ana sayfa şeklindedir (ör. `https://www.ornek.com`, ortalama yol uzunluğu `0,35` karakter, ortalama rakam sayısı `0,07`).
-> - Oltalama adreslerinin ise yolları uzun (`12,7` karakter) ve rakamları boldur (`13,5` rakam).
-> - Bu yüzden model, `https://www.google.com` gibi ana sayfa adreslerini %0 riskle **Normal** bulurken; `https://ornek.com.tr/menu` gibi normal ama `www.` içermeyen ve `/menu` yolu bulunan kısa bir adrese `LegitPhish` alışkanlığından dolayı yüksek risk verebilmektedir.
-> - Ayrıca test setinde güncel gerçek dünya oltalama örneği (**OpenPhish**) yalnızca **29 kayıt** ile temsil edilmektedir.  
-> Bu durumu bilmek ve bitirme raporunda/sunumda **açıkça sınırlılık olarak belirtmek** akademik dürüstlük açısından büyük artı puan kazandırır.
+### Literatürle karşılaştırma
+Trad & Chehab'ın yayımladığı 9.987 QR'lık veri setinde, onların bölme yöntemiyle:
+
+| Yöntem | Doğruluk |
+|---|---:|
+| Bizim yöntemimiz, o verinin eğitim kısmıyla yeniden eğitilmiş | **%96,8** |
+| Sitede çalışan V15, o veriyi hiç görmeden | %85,0 |
+| Makaledeki en iyi model (LightGBM, QR piksellerine bakar) | %82,9 |
+
+Onlar QR'ın piksellerine, biz çözülmüş adrese bakıyoruz. Veri 2014 tarihli ve yapaydır; bu sonuç "gerçek hayatta %96,8"
+demek değildir. Ayrıntı: [docs/LITERATUR_KARSILASTIRMA.md](docs/LITERATUR_KARSILASTIRMA.md).
+
+### Bilimsel Dürüstlük Notu (Bilinen Kısıtlar)
+> - **Yeni oltalamada zayıf:** her üç adresten birini kaçırıyor. En çok kaçan tür, gerçeğe benzeyen alan adları (%57 yakalama).
+> - **Marka kısa linklerinde yanlış alarm:** kendi çektiğimiz 5 zararsız QR'ın 3'üne (Adidas ×2, DeFacto) zararlı, 2'sine
+>   (Voultage, Puma) şüpheli dedi. Nedeni, ürün kodlarının rastgele görünen şekli. 5 örnek oran vermek için çok azdır.
+> - **Risk puanı olasılık gibi okunmamalı:** iç testte kalibre (hata 0,023), yeni veride sapıyor (Hyphen'de 0,11).
+> - **Sayfanın içine bakmaz**, kısaltılmış linkin nereye gittiğini göremez, ele geçirilmiş gerçek bir siteyi tanıyamaz.
+> - **Model paketi "gerçek kullanıma hazır değil" olarak işaretli.** 12 hedefin 4'ü karşılandı.
 
 ---
 
 ## 8. Proje Hedeflerine Ne Kadar Ulaşıldı?
 
-Bitirme projesi planındaki hedeflere göre güncel durum özeti:
-
-| Hedeflenen Çıktı | Durum | Detaylı Açıklama |
+| Hedeflenen Çıktı | Durum | Açıklama |
 |---|---|---|
-| **1. QR Çözümleme ve URL Ayrıştırma Hattı** | **Tamamlandı (%100)** | Hem Python tarafında (`zxing-cpp` + OpenCV, 15/15 sentetik dayanıklılık testi) hem tarayıcı tarafında (`zxing-wasm`, dosya imza kontrolü, kamera, pano yapıştırma, çoklu QR ve 11 içerik türü) eksiksiz çalışıyor. |
-| **2. Veri Seti Toplama, Temizleme ve EDA** | **Tamamlandı (%100)** | 478K+ ham kayıt, GitHub Actions günlük toplama, 101.161 kayıtlık temizlenmiş ana set, sıfır alan adı sızıntılı eğitim/test bölmesi, EDA, Veri Kartı ve Türkiye/USOM denetimleri hazır. |
-| **3. ML Modeli ve Karşılaştırmalı Deneyler** | **Tamamlandı (%95)** | 14 özellikli Random Forest modeli (`optimize_model.joblib`) ve 3 algoritmanın (LR, RF, XGBoost) aynı test kümesindeki gerçek karşılaştırma sonuçları (`experiment_results.json`) üretildi. *(Eksik: Öğrenci 2'nin model seçiminde denediği hiperparametre arama/Optuna geçmişi betikleri depoya eklenmemiş; bağımsız canlı QR veri seti henüz yok.)* |
-| **4. Web Arayüzü ve Tam Entegrasyon** | **Tamamlandı (%100)** | React arayüzü, FastAPI sunucusu, gerçek model entegrasyonu ve gerçek deney metrikleri sayfası uçtan uca bağlandı. Backend testleri (**41/41**), Frontend birim testleri (**104/104**), tip kontrolü (**0 hata**), üretim derlemesi ve Playwright tarayıcı testleri (**25/25** aktif test) geçti. |
-| **5. Kullanıcı Denemeleri, Final Rapor, Poster, Sunum ve TÜBİTAK 2209-A** | **Kısmen Hazır (%60)** | Literatür incelemesi, veri hazırlama PDF'leri, teknik mimari raporu ([PROJE_RAPORU.md](PROJE_RAPORU.md)) ve 20 maddelik manuel test listesi ([TEST_SENARYOLARI.md](docs/TEST_SENARYOLARI.md)) hazır. **Kalan işler:** Gerçek kişilerle/telefon kamerasıyla 20 manuel testin uygulanıp kaydedilmesi, final bitirme tezi/poster/sunum dosyalarının derlenmesi ve TÜBİTAK 2209-A başvuru formunun doldurulması. |
+| **1. QR çözümleme ve URL ayrıştırma** | Tamamlandı | Tarayıcıda `zxing-wasm`, dosya imza kontrolü, kamera, yapıştırma, çoklu QR, 11 içerik türü; Python tarafında `zxing-cpp` + OpenCV |
+| **2. Veri toplama, temizleme, EDA** | Tamamlandı, eki var | 101.161 kayıtlık set, sızıntısız bölme, EDA, veri kartı hazır. Kalan: 200 gerçek zararsız QR, marka ve platform listeleri |
+| **3. Model ve karşılaştırmalı deneyler** | Kısmen | V15 çalışıyor, literatür kıyası yapıldı. Kalan: kendi verimizde LR / RF / XGBoost kıyası, eğitim kodunun depoya eklenmesi, V16 |
+| **4. Web arayüzü ve entegrasyon** | Tamamlandı | Arayüz, sunucu, model ve performans sayfası uçtan uca bağlı. 28 Aralık'ta backend 47, arayüz 109 ve uçtan uca 25 test geçti (1 test masaüstünde bilerek atlanıyor), tip kontrolü hatasız |
+| **5. Rapor, sunum, poster, TÜBİTAK 2209-A** | Kısmen | Literatür, veri ve teknik raporlar hazır. Kalan: elle test (M1–M20), kullanıcı denemesi, final rapor, sunum, poster, başvuru formu |
 
-### Kalan Eksikler Özeti (Teslim Öncesi Yapılacaklar)
-1. **Canlı / Bağımsız Doğrulama:** Gerçek QR fotoğrafları ve güncel gerçek dünya URL'leri (ör. doğrulanmış `.tr` örnekleri) ile ek bir küçük bağımsız test yapılıp modelin yanlılık sınırları rapora yazılmalı.
-2. **Kullanıcı Denemeleri:** `docs/TEST_SENARYOLARI.md` içindeki M1–M20 manuel testleri gerçek cihazlarla denenip kutucuklar işaretlenmeli (insan katılımlı anket/deney yapılacaksa etik kurul gereksinimi kontrol edilmeli).
-3. **Depo Temizliği (İsteğe Bağlı):** `quishing-projesi/quishing-projesi/` içindeki eski yedek dosyalar (`*_yedek.py`, `.zip`) final teslim öncesi arşivlenip sadeleştirilebilir.
-4. **Final Sunum & TÜBİTAK 2209-A Metni:** Eldeki teknik belgeler ve `Model Performansı` ekranındaki gerçek grafikler kullanılarak final sunum ve TÜBİTAK formu hazırlanmalı.
+### Sıradaki işler
+1. **V16:** modele alan adının popülerliği, markaya benzerliği ve barındırma platformu eklenir. Hedef: yeni oltalamada en az
+   %85 yakalama, en çok %5 yanlış alarm. Plan: [docs/V16_PLANI.md](docs/V16_PLANI.md).
+2. **200 gerçek zararsız QR** ile yanlış alarm ölçümü.
+3. **Eğitim kodunun depoya konması** ve kendi verimizde algoritma kıyası.
+4. **Elle test listesi ve kullanıcı denemesi** (`docs/TEST_SENARYOLARI.md`; katılımcılı deneme için etik kurul gereği sorulmalı).
 
 ---
 
@@ -234,8 +266,13 @@ Bitirme projesi planındaki hedeflere göre güncel durum özeti:
 - **JSON:** Yazılımlar arasında veri taşırken kullanılan, süslü parantezli (`{"prediction": "malicious"}`) okunaklı metin formatı.
 - **Joblib (`.joblib`):** Python'da eğitilmiş bir yapay zekâ modelini dondurup dosya olarak saklama biçimi.
 - **Magic Bytes (Dosya İmzası):** Bir dosyanın uzantısına (`.png`) değil, içindeki ilk gizli ham verilere bakarak gerçekten PNG resmi olup olmadığını anlama yöntemi.
+- **Kalibrasyon:** Modelin ham puanını 0 ile 1 arasında, yorumlanabilir bir risk puanına çevirme ayarı.
+- **Kısayol öğrenme:** Modelin asıl konu yerine veride tesadüfen işe yarayan bir ipucunu (ör. "www var mı") öğrenmesi.
+- **n-gram:** Metinden kesilen n karakterlik parça. V15 3 ile 7 karakterlik parçalar kullanır.
 - **Overfitting (Ezberleme):** Modelin eğitim sorularını birebir ezberleyip gerçek hayattaki yeni sorularda başarısız olması durumu.
-- **Threshold (Karar Eşiği):** Modelin ürettiği %0–%100 arası risk puanında hangi noktadan sonra "Zararlı" deneceğini belirleyen sınır (bu projede `0,5` yani **%50**).
+- **SVM (Destek Vektör Makinesi):** İki sınıfın arasına, iki tarafa da en geniş boşluğu bırakan sınırı çizen model.
+- **TF-IDF:** Bir parçaya, az adreste geçiyorsa yüksek, her yerde geçiyorsa düşük önem veren sayma yöntemi.
+- **Threshold (Karar Eşiği):** Modelin ürettiği %0–%100 arası risk puanında hangi noktadan sonra "Zararlı" deneceğini belirleyen sınır (bu projede `0,916`; `0,66` üstü "şüpheli").
 - **URL Normalizasyonu:** `hxxps://ORNEK[.]com` veya `www.ornek.com` gibi farklı şekillerde yazılmış adresleri standart `http://ornek.com` biçimine çevirme işlemi.
 - **Venv (Sanal Ortam):** Projeye özel kütüphanelerin (`fastapi`, `scikit-learn` vb.) bilgisayarın diğer programlarıyla çakışmaması için oluşturulan izole Python klasörü (`backend/.venv`).
 - **WebAssembly (`.wasm`):** C/C++ gibi yüksek performanslı dillerle yazılmış programların (bu projede ZXing QR okuyucunun) doğrudan internet tarayıcısı içinde çalışmasını sağlayan teknoloji.

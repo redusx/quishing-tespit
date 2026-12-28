@@ -3,28 +3,42 @@
 **QR Kod Tabanlı Kimlik Avı (Quishing) Saldırılarının Makine Öğrenmesi ile Tespiti** bitirme projesinin web prototipi.
 
 Kullanıcı bir QR kod görseli yükler, kamerayla tarar veya bağlantıyı elle girer. QR kod tarayıcıda çözülür, içindeki bağlantı
-model sunucusuna gönderilir ve modelin zararlı olma olasılığı, kararı ve gerekçeleri gösterilir. Ayrı bir sayfada
-Logistic Regression, Random Forest ve XGBoost modellerinin deney sonuçları tablo ve grafiklerle karşılaştırılır.
+model sunucusuna gönderilir ve modelin risk puanı ile kararı (normal, şüpheli, zararlı) gösterilir. Bağlantı hiçbir
+zaman açılmaz. Ayrı bir sayfada model sürümlerinin, test kümelerinin, hedeflerin ve literatür kıyasının sonuçları vardır.
 
-> **Durum (16 Aralık 2026):** Şu an V15 modeli bağlı (karakter TF-IDF + LinearSVC, kalibre).
-> - Literatürle aynı veri ve düzende karşılaştırma (Trad & Chehab: %96,8 doğruluk, literatür %82,9) ve toparlama planı:
->   [docs/LITERATUR_KARSILASTIRMA.md](docs/LITERATUR_KARSILASTIRMA.md)
-> - Hedef–durum karşılaştırması, gerçek dünyaya hazır model mimarisi ve görev dağılımı:
->   [docs/BITIRME_YOL_HARITASI.md](docs/BITIRME_YOL_HARITASI.md)
+> **Durum (28 Aralık 2026):** Çalışan model **V15** (karakter TF-IDF + doğrusal SVM, kalibre). Araştırma prototipidir;
+> 12 hedefin 4'ü karşılandı ve model paketi gerçek kullanıma hazır değil olarak işaretli.
+>
+> | Test (çalışan V15, eşik 0,916) | Yakalama | Yanlış alarm |
+> |---|---:|---:|
+> | İç test, hiç görülmemiş siteler (3.603 URL) | %70,0 | %1,5 |
+> | Hyphen 2026, yeni çıkan oltalama (995 URL) | %64,4 (şüpheli dahil %81,4) | %4,7 (şüpheli dahil %8,1) |
+> | Kendi çektiğimiz zararsız QR'lar (5 adet) | – | 3/5 |
+>
+> Yayımlanmış quishing veri setinde (Trad & Chehab) aynı yöntem o setin eğitim kısmıyla eğitilince **%96,8** doğruluk
+> alıyor (makaledeki en iyi: %82,9). Çalışan model o veriyi hiç görmeden %85,0 alıyor.
+>
+> - Projeyi sıfırdan anlamak için: [SISTEM_VE_TEKNIK_REHBER.md](SISTEM_VE_TEKNIK_REHBER.md)
+> - Kapsam, mimari, bulgular: [PROJE_RAPORU.md](PROJE_RAPORU.md)
+> - Literatürle karşılaştırma: [docs/LITERATUR_KARSILASTIRMA.md](docs/LITERATUR_KARSILASTIRMA.md)
+> - Sıradaki model: [docs/V16_PLANI.md](docs/V16_PLANI.md)
 
 ```
 quishing-prototype/
 ├── frontend/   React + TypeScript + Vite + Tailwind CSS arayüzü
-├── backend/    FastAPI model sunucusu (entegrasyon iskeleti)
-└── docs/       API sözleşmesi ve test senaryoları
+├── backend/    FastAPI model sunucusu, çalışan V15 modeli, ölçüm betikleri ve sonuçları
+├── docs/       API sözleşmesi, test senaryoları, literatür kıyası, V16 planı
+├── quishingv15/          V15 teslim paketi: model, rapor, test tahminleri (Öğrenci 2)
+├── Ogrenci3_Teslim_V8/   Önceki model paketi (V8), yalnızca kayıt için
+└── quishing-projesi/     Veri toplama, temizleme ve veri setleri (Öğrenci 1)
 ```
 
 ## İçindekiler
 
 1. [Hızlı başlangıç (demo modu)](#1-hızlı-başlangıç-demo-modu)
 2. [Gerçek modelle çalıştırma (API modu)](#2-gerçek-modelle-çalıştırma-api-modu)
-3. [Gerçek makine öğrenmesi modelini bağlama](#3-gerçek-makine-öğrenmesi-modelini-bağlama)
-4. [Gerçek deney sonuçlarını gösterme](#4-gerçek-deney-sonuçlarını-gösterme)
+3. [Çalışan model ve model değiştirme](#3-çalışan-model-ve-model-değiştirme)
+4. [Deney sonuçları](#4-deney-sonuçları)
 5. [Testler](#5-testler)
 6. [Mimari](#6-mimari)
 7. [Güvenlik ve doğruluk ilkeleri](#7-güvenlik-ve-doğruluk-ilkeleri)
@@ -33,7 +47,7 @@ quishing-prototype/
 ## Gereksinimler
 
 - Node.js 20 veya üstü (22 önerilir)
-- Python 3.10 veya üstü (yalnızca backend için)
+- Python 3.10 – 3.13 (yalnızca backend için; model scikit-learn 1.6.1 ile kaydedildi. Denenen sürüm: 3.13)
 
 ---
 
@@ -60,7 +74,7 @@ içindeki birkaç sabit kural, arayüzün her durumunu denemeye yetecek sahte ya
 | IP adresli (`http://192.168.1.10/...`) | Zararlı |
 | `giris`, `login`, `dogrula`, `verify`, `hesap`, `sifre`, `odeme`, `guncelle` gibi kelimeler içeren | Zararlı |
 | `.xyz`, `.top`, `.click`, `.zip`, `.icu` uzantılı | Zararlı |
-| `bit.ly`, `t.co`, `tinyurl.com` gibi kısaltıcılar | Belirsiz |
+| `bit.ly`, `t.co`, `tinyurl.com` gibi kısaltıcılar | Şüpheli |
 | Diğerleri | Normal |
 
 Demo sonuçlarının gerçek tahminle karışmaması için:
@@ -90,8 +104,8 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-`http://127.0.0.1:8000/docs` adresinde API dokümanı açılır. Model henüz eklenmediyse `/api/analyze` **503** döner;
-bu beklenen davranıştır (sunucu sahte tahmin üretmez).
+`http://127.0.0.1:8000/docs` adresinde API dokümanı açılır. V15 modeli depoda, `backend/models/` içindedir; ayrıca bir
+şey indirmek gerekmez. Model dosyası eksik ya da bozuksa `/api/analyze` **503** döner (sunucu sahte tahmin üretmez).
 
 **Terminal 2, frontend:**
 
@@ -106,18 +120,37 @@ bu yüzden CORS ayarı gerekmez. Üst çubuktaki etiket bağlantı durumunu gös
 
 | Etiket | Anlamı |
 |---|---|
-| Random Forest v1.0 hazır | Backend çalışıyor, model yüklü |
-| API bağlı, model yüklenmedi | Backend çalışıyor, `models/` klasörü boş veya model açılamadı (fareyle üzerine gelince neden görünür) |
+| V15 Doğrusal SVM (…) v15.0 hazır | Backend çalışıyor, model yüklü |
+| API bağlı, model yüklenmedi | Backend çalışıyor, `models/` klasörü boş, dosya bozuk veya model açılamadı (fareyle üzerine gelince neden görünür) |
 | Model API'sine ulaşılamıyor | Backend kapalı veya adres yanlış |
+
+**Telefonla deneme:** `npm run dev -- --host` yerel ağdan erişim açar. Tarayıcılar canlı kamerayı yalnızca `https` veya
+`localhost` adresinde açtığı için telefonda "Kamerayla tara" bu yolla çalışmaz; "Dosya seç" ile fotoğraf yükleyin.
 
 Arayüzü ayrı bir sunucuda yayınlarken `VITE_API_BASE_URL` değerine backend'in tam adresini yazın ve backend `.env`
 dosyasındaki `QUISHING_CORS_ORIGINS` listesine arayüzün adresini ekleyin.
 
 ---
 
-## 3. Gerçek makine öğrenmesi modelini bağlama
+## 3. Çalışan model ve model değiştirme
 
-Bu prototip modeli **eğitmez** ve kendi başına tahmin üretmez. Model ekibinin üç şey teslim etmesi yeterlidir:
+### 3.0 Bağlı olan model: V15
+
+| Dosya | Görevi |
+|---|---|
+| `backend/models/model.joblib` | Eğitilmiş V15 paketi (yaklaşık 2,9 MB) |
+| `backend/models/lock.json` | Dosyanın SHA-256 özeti ve eşik; tutmazsa model yüklenmez |
+| `backend/models/model_meta.json` | `"model_type": "v15_bundle"`, ad, sürüm, şüpheli bandının alt sınırı (0,66) |
+| `backend/app/v15_risk.py` | Kanonikleştirme, karakter dizileri ve puanlama (teslim paketindeki `risk.py` ile aynı) |
+| `backend/app/v15_predictor.py` | Üç bantlı karar ve ters bölü kuralı |
+
+Karar: puan ≥ 0,9157 → **zararlı**, 0,66 – 0,9157 → **şüpheli**, altı → **normal**. "Normal" güvenlik garantisi değildir.
+Model paketi `quishingv15/` klasöründedir; eğitim kodu (`train.py`, `data.py`) ve eğitim verisi henüz depoda yoktur.
+
+`joblib` dosyaları açılırken kod çalıştırabilir. Yalnızca ekibin teslim ettiği, özeti doğrulanmış dosyaları kullanın.
+
+V15 kendi işlem hattını taşıdığı için `QUISHING_FEATURE_EXTRACTOR` ayarını kullanmaz. Aşağıdaki 3.1 – 3.4 adımları,
+sayısal özellik kullanan **başka bir** scikit-learn/XGBoost modeli denemek isteyenler içindir.
 
 ### 3.1 `backend/models/model.joblib`
 
@@ -133,7 +166,7 @@ dosyasına ekleyin. Aksi halde model açılamaz.
 
 ```json
 {
-  "model_name": "Random Forest",
+  "model_name": "Örnek model",
   "model_version": "1.0",
   "feature_names": ["url_length", "domain_length", "has_ip_address", "has_https", "special_character_count"],
   "threshold": 0.5,
@@ -169,11 +202,12 @@ eksikse sunucu tahmin yapmaz, eksik özelliklerin adlarıyla hata döner.
 
 Arayüz, modelin döndürmediği bir açıklamayı hiçbir zaman göstermez.
 
-### Kontrol listesi
+### Kontrol listesi (model değiştirirken)
 
 - [ ] `model.joblib` ve `model_meta.json` → `backend/models/`
 - [ ] Model kütüphanesi ve sürümü → `backend/requirements.txt`
-- [ ] Özellik çıkarıcı → `backend/.env` içinde `QUISHING_FEATURE_EXTRACTOR`
+- [ ] Özellik çıkarıcı → `backend/.env` içinde `QUISHING_FEATURE_EXTRACTOR` (V15 türü paketlerde gerekmez)
+- [ ] `backend/scripts/generate_metrics.py` yeniden çalıştırıldı, performans sayfası yeni modeli gösteriyor
 - [ ] Yeni özellik adları için Türkçe etiketler → `frontend/src/lib/featureLabels.ts` (isteğe bağlı)
 - [ ] `frontend/.env` içinde `VITE_API_MODE=api`
 - [ ] Üst çubukta "… hazır" yazısı görünüyor
@@ -183,7 +217,17 @@ Yanıt yapısı değişirse yalnızca `backend/app/schemas.py`, `frontend/src/ap
 
 ---
 
-## 4. Gerçek deney sonuçlarını gösterme
+## 4. Deney sonuçları
+
+API modunda performans sayfası gerçek sonuçları gösterir: V11 – V15 karşılaştırması, beş test kümesi ve zaman testi,
+gerçek QR denemesi, 12 hedefin durumu ve literatür kıyası. Dosyayı yeniden üretmek için:
+
+```bash
+cd backend
+.venv/bin/python scripts/generate_metrics.py
+```
+
+Literatür kıyasının deneyleri ayrıdır: `backend/scripts/benchmark/trad_chehab_benchmark.py`.
 
 Model performansı sayfası üç kaynaktan veri alabilir:
 
@@ -191,7 +235,7 @@ Model performansı sayfası üç kaynaktan veri alabilir:
 2. **API modunda:** `GET /api/metrics`, yani `backend/metrics/experiment_results.json` dosyası.
 3. **Her iki modda:** sayfadaki "Sonuç dosyası yükle (JSON)" düğmesi.
 
-Biçim ve sklearn ile dosyayı üreten örnek kod: `docs/API_SOZLESMESI.md`. Gerçek sonuçlarda `"is_demo": false` yazın.
+Dosya biçimi: `docs/API_SOZLESMESI.md`. Gerçek sonuçlarda `"is_demo": false` yazar.
 Sayfa, raporlanan metrikleri karmaşıklık matrisinden yeniden hesaplar ve tutarsızlık varsa uyarı gösterir.
 
 ---
@@ -220,11 +264,11 @@ cd backend && pytest
 Tarayıcı                                                    Sunucu (FastAPI)
 ┌──────────────────────────────────────────────┐            ┌──────────────────────────────┐
 │ Görsel / kamera / elle URL                    │            │ POST /api/analyze             │
-│        │                                      │            │   URL doğrulama               │
-│        ▼                                      │            │   özellik çıkarımı (ağsız)    │
-│ QR çözme (zxing-wasm, tarayıcıda)             │            │   model.predict_proba         │
-│        │                                      │  yalnızca  │   açıklama (SHAP / önem)      │
-│        ▼                                      │  URL metni │                               │
+│        │                                      │            │   URL doğrulama (ağsız)       │
+│        ▼                                      │            │   kanonikleştirme             │
+│ QR çözme (zxing-wasm, tarayıcıda)             │            │   TF-IDF + SVM + kalibrasyon  │
+│        │                                      │  yalnızca  │   üç bant: normal/şüpheli/    │
+│        ▼                                      │  URL metni │   zararlı                     │
 │ İçerik türü (URL? Wi-Fi? SMS?)  ──URL──►  Analyzer ───────►│ GET /api/metrics              │
 │        │ URL değilse: genel uyarı             │            │ GET /api/health               │
 │        ▼                                      │            └──────────────────────────────┘
@@ -244,12 +288,16 @@ Tarayıcı                                                    Sunucu (FastAPI)
 | `frontend/src/charts/` | Recharts grafikleri, karmaşıklık matrisi, metrik tablosu |
 | `frontend/src/metrics/` | Deney sonuçlarının yüklenmesi ve tutarlılık kontrolü |
 | `backend/app/main.py` | Uç noktalar |
-| `backend/app/predictor.py` | Model yükleme, tahmin, açıklama |
+| `backend/app/v15_risk.py`, `v15_predictor.py` | Çalışan model: puanlama ve üç bantlı karar |
+| `backend/app/predictor.py` | Model türünü seçme; özellik tablosu kullanan diğer modeller için yükleyici |
 | `backend/app/schemas.py` | Sunucu tarafı sözleşme (pydantic) |
-| `backend/app/features_example.py` | Örnek özellik çıkarıcı (değiştirilecek) |
+| `backend/app/features_example.py` | Başka bir model denemek için örnek özellik çıkarıcı (V15 kullanmaz) |
+| `backend/scripts/generate_metrics.py` | Performans sayfasının verisini üretir |
+| `backend/scripts/kisayol_denetimi.py` | Veri setinde kısayol (www, yol, https) denetimi |
+| `backend/scripts/benchmark/` | Literatür veri setleriyle kıyas deneyleri |
 
 Kullanılan başlıca kütüphaneler: React 19, Vite, Tailwind CSS 4, Recharts, zxing-wasm (ZXing-C++), zod, tldts,
-FastAPI, pydantic, joblib. Testler: Vitest, Testing Library, Playwright, pytest.
+FastAPI, pydantic, scikit-learn 1.6.1, joblib. Testler: Vitest, Testing Library, Playwright, pytest.
 
 ---
 
@@ -273,9 +321,11 @@ FastAPI, pydantic, joblib. Testler: Vitest, Testing Library, Playwright, pytest.
 
 | Bölüm | Durum | Ne bekleniyor |
 |---|---|---|
-| Gerçek model | Yok | Model ekibinden `model.joblib`, `model_meta.json`, özellik çıkarıcı (bölüm 3) |
-| Deney sonuçları | Sentetik örnek | Gerçek değerlendirmeden üretilmiş `experiment_results.json` (bölüm 4) |
-| Özellik çıkarıcı | Örnek | `backend/app/features_example.py` yerine model ekibinin kodu |
-| Türkçe özellik adları | Yaygın adlar hazır | Modelin gerçek özellik adlarına göre `featureLabels.ts` güncellenmeli |
+| Yeni çıkan oltalama | Yakalama %64,4 (hedef %85) | V16: alan adı popülerliği, marka benzerliği, platform bilgisi (`docs/V16_PLANI.md`) |
+| Marka kısa linkleri | 5 zararsız QR'ın 3'üne "zararlı" | V16 ve marka kısa link verisi |
+| Gerçek QR testi | 5 örnek | En az 200 zararsız gerçek QR |
+| Yeniden üretilebilirlik | Eğitim kodu ve verisi depoda yok | Öğrenci 2'den `train.py`, `data.py` ve veri tarifi |
+| Algoritma karşılaştırması | Yalnızca literatür veri setlerinde yapıldı | Kendi eğitim verimizde LR / RF / XGBoost, çapraz doğrulama, istatistiksel test |
+| Karar açıklaması | V15 tahmin başına açıklama döndürmüyor | Etkili karakter parçalarının API'ye eklenmesi |
 | Yayınlama | Yok | Sunum için yerel çalıştırma yeterli; istenirse Docker ve bir barındırma servisi eklenebilir |
-| Kullanıcı denemeleri | Manuel test listesi hazır | Katılımcılarla yapılacak denemeler için etik kurul onayı gerekebilir |
+| Kullanıcı denemeleri | Manuel test listesi hazır, uygulanmadı | Katılımcılarla yapılacak denemeler için etik kurul onayı gerekebilir |

@@ -46,7 +46,7 @@ LITERATURE = {
 }
 BENCH_INFO = {
     "trad_chehab": ("Trad & Chehab quishing veri seti",
-                    "9.987 QR (PhishStorm URL'lerinden üretilmiş, CC-BY-4.0); literatürün herkese açık tek quishing kıyas seti. "
+                    "9.987 QR (PhishStorm URL'lerinden üretilmiş, CC-BY-4.0); herkese açık bir quishing kıyas seti. "
                     "Bizim satırlarımızda QR'lar çözülüp URL'ye bakıldı."),
     "phiusiil": ("PhiUSIIL (MDPI örneklemi)",
                  "9.794 URL. Bu kümede normal URL'lerin %100'ü https://www. ile başlıyor; şemayı gören model bu kısayolu öğrenir."),

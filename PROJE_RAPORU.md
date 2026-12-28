@@ -1,153 +1,103 @@
 # Quishing Tespit Bitirme Projesi – Kapsam, Mimari ve Durum Raporu
 
 **Proje Başlığı:** QR Kod Tabanlı Kimlik Avı (Quishing) Saldırılarının Makine Öğrenmesi ile Tespiti  
-**Çalışma Alanı:** `/Users/donme/quishing-prototype`  
-**Rapor Tarihi:** 2026-12-03  
+**Rapor Tarihi:** 28 Aralık 2026 (önceki sürüm: 3 Aralık 2026)  
+**Çalışan Model:** V15 (karakter TF-IDF + doğrusal SVM, lojistik kalibrasyon)
+
+> 3 Aralık sürümü V2 modelini (Random Forest, 14 özellik, %99,84) ana model olarak anlatıyordu. V2 ve ardından V8 gerçek
+> QR'larda başarısız olduğu için bırakıldı; nedenleri §4'te. Eski metin Git geçmişindedir:
+> `git show 60eec26:PROJE_RAPORU.md`
 
 ---
 
-## 1. Yönetici Özeti ve Bitirme Projesi Bağlamı
+## 1. Yönetici Özeti
 
-Bu rapor, `quishing-prototype` klasöründeki tüm dosya, betik, veri seti, model, doküman ve testlerin taranmasıyla oluşturulmuş teknik durum ve mimari analizidir.
+Projenin hedeflenen kapsamı (3 öğrenci, 10 haftalık plan) dört çıktıdan oluşur. Bugünkü durum:
 
-Bitirme projesinin hedeflenen kapsamı (3 öğrenci, 10 haftalık plan) dört temel çıktıya dayanmaktadır:
-1. QR kodların yönlendirdiği bağlantılardan URL ve alan adı özelliklerini çıkaran, normal ve zararlı QR kodları ayırt eden **çalışan bir prototip / analiz hattı**,
-2. Farklı makine öğrenmesi algoritmalarının (Logistic Regression, Random Forest, XGBoost) doğruluk, F1 ve yanlış alarm oranı (FPR) bakımından **karşılaştırmalı deney sonuçları**,
-3. En başarılı modelin entegre edildiği **kullanılabilir bir web arayüzü** ve test senaryoları,
-4. **Bitirme projesi raporu**, sunum/poster ve **TÜBİTAK 2209-A** başvurusunda kullanılabilecek yöntem-bulgu altyapısı.
+| # | Hedeflenen çıktı | Durum | Eksik |
+|---|---|---|---|
+| 1 | Normal ve zararlı QR kodları ayıran çalışan prototip | **Çalışıyor** | Yeni oltalamada ve marka kısa linklerinde model zayıf |
+| 2 | Lojistik regresyon, Random Forest ve XGBoost'un karşılaştırmalı deneyleri | **Kısmen** | Literatür veri setlerinde yapıldı; kendi eğitim verimizde yapılmadı |
+| 3 | Modelin entegre edildiği web arayüzü ve test senaryoları | **Tamam** | Elle test listesi (M1–M20) ve kullanıcı denemesi uygulanmadı |
+| 4 | Bitirme raporu, sunum/poster, TÜBİTAK 2209-A | **Kısmen** | Final rapor, sunum, poster ve başvuru metni |
 
-### Genel Mevcut Durum Özeti
-
-Depo incelendiğinde projenin tüm ana katmanlarının ayrı teslim paketleri halinde geliştirildiği görülmektedir:
-- **Veri toplama, QR çözümleme, URL ayrıştırma ve veri hazırlama katmanı** ([`quishing-projesi/quishing-projesi/`](quishing-projesi/quishing-projesi/README.md)) büyük ölçüde tamamlanmıştır (101.161 kayıtlık ana veri seti, 478.084 kayıtlık ham tehdit havuzu, EDA, veri kartı, literatür ve Türkiye/USOM denetimleri).
-- **Eğitilmiş ML modeli teslim paketi** ([`Ogrenci3_Teslim_V2/`](Ogrenci3_Teslim_V2/README.md)) içinde 14 özellikli, 150 ağaçlı bir **Random Forest** modeli (`optimize_model.joblib`) ve bağımsız doğrulama/çıkarım betikleri bulunmaktadır.
-- **Web arayüzü ve FastAPI sunucu iskeleti** ([`frontend/`](frontend/package.json), [`backend/`](backend/app/main.py), [`docs/`](docs/API_SOZLESMESI.md)) tam sözleşmeli, güvenlik odaklı ve test senaryolu olarak hazırlanmıştır.
-
-**Güncel Entegrasyon Durumu (Tamamlandı):**
-- `Ogrenci3_Teslim_V2/optimize_model.joblib` → `backend/models/model.joblib` olarak entegre edildi ve `backend/models/model_meta.json` oluşturuldu (`Random Forest 1.0`, 14 özellik, eşik `0.5`).
-- `backend/app/quishing_features.py` oluşturularak `backend/.env` içinde `QUISHING_FEATURE_EXTRACTOR=app.quishing_features:ozellikleri_cikar` bağlandı (`test_verisi.csv` üzerindeki 22.212 kayıtta 0 özellik farkı ve 0 skor farkı doğrulandı).
-- `backend/.venv` sanal ortamı kuruldu ve tüm backend bağımlılıkları (`fastapi`, `uvicorn`, `scikit-learn==1.6.1`, `tldextract==5.3.0`, `xgboost`) yüklendi.
-- `backend/scripts/generate_metrics.py` çalıştırılarak gerçek `egitim_verisi.csv` / `test_verisi.csv` üzerinde Logistic Regression, Random Forest (`model.joblib`) ve XGBoost karşılaştırmalı `backend/metrics/experiment_results.json` (`"is_demo": false`) üretildi.
-- `frontend/.env` `VITE_API_MODE=api` moduna geçirildi, `frontend/src/lib/featureLabels.ts` içine modelin 14 özelliğinin Türkçe karşılıkları eklendi ve test/tip kontrolü hataları giderildi.
+**Ana bulgular**
+- Sistem uçtan uca çalışıyor: QR tarayıcıda çözülüyor, adres hiç açılmadan V15 modeliyle puanlanıyor ve üç banttan
+  birine konuyor (normal, şüpheli, zararlı).
+- Yayımlanmış quishing veri setinde (Trad & Chehab, 9.987 QR) aynı bölme yöntemiyle, yöntemimiz **%96,8** doğruluk alıyor;
+  makaledeki en iyi sonuç **%82,9**. Çalışan model o veriyi hiç görmeden **%85,0** alıyor.
+- Yeni çıkan oltalamada yakalama **%64,4** (şüpheli uyarıları dahil %81,4). Hedef %85.
+- Yüksek doğruluk sayılarının veri kısayolundan gelebildiği kendi modellerimizde ve PhiUSIIL veri setinde gösterildi.
+- Tanımlanan 12 hedefin **4'ü** karşılandı. Model paketi gerçek kullanıma hazır değil olarak işaretli
+  (`deployment_ready: false`).
 
 ---
 
-## 2. Depo Envanteri (Klasör ve Dosya Yapısı)
+## 2. Depo Envanteri
 
 ```text
 quishing-prototype/
-├── README.md                          # Web prototipi ana kılavuzu (kurulum, mimari, güvenlik, eksikler)
-├── .gitignore
-├── docs/                              # Sistem entegrasyon sözleşmeleri
-│   ├── API_SOZLESMESI.md              # Frontend–Backend JSON sözleşmesi ve sklearn metrik üretici örneği
-│   └── TEST_SENARYOLARI.md            # 10 otomatik test + 20 manuel test kontrol listesi
-├── backend/                           # FastAPI model sunucusu (entegrasyon katmanı)
-│   ├── .env.example                   # Ortam değişkeni şablonu (QUISHING_FEATURE_EXTRACTOR vb.)
-│   ├── requirements.txt               # Çalışma bağımlılıkları
-│   ├── requirements-dev.txt           # Test bağımlılıkları (pytest, httpx, scikit-learn)
+├── README.md                     # Kurulum, çalıştırma, mimari
+├── SISTEM_VE_TEKNIK_REHBER.md    # Teknik bilgisi olmayanlar için anlatım
+├── PROJE_RAPORU.md               # Bu rapor
+├── docs/
+│   ├── LITERATUR_KARSILASTIRMA.md # Literatür ve aynı veride kıyas
+│   ├── V16_PLANI.md              # Sonraki model
+│   ├── BITIRME_YOL_HARITASI.md   # 8 Aralık tarihli hedef–durum analizi (V8 dönemi)
+│   ├── API_SOZLESMESI.md         # Arayüz–sunucu JSON sözleşmesi
+│   └── TEST_SENARYOLARI.md       # 10 otomatik senaryo, 20 maddelik elle test listesi
+├── backend/                      # FastAPI model sunucusu
 │   ├── app/
-│   │   ├── main.py                    # FastAPI uç noktaları: /api/health, /api/analyze, /api/metrics
-│   │   ├── config.py                  # Settings ve .env yükleyici (MAX_URL_LENGTH = 2048)
-│   │   ├── schemas.py                 # Pydantic v2 istek/yanıt ve metrik şemaları
-│   │   ├── url_validation.py          # Sunucu tarafı ağsız URL doğrulama
-│   │   ├── predictor.py               # JoblibPredictor, ModelMeta, SHAP/global önem, 503/500 yönetimi
-│   │   ├── metrics_store.py           # experiment_results.json okuyucu ve şema doğrulayıcı
-│   │   └── features_example.py        # ÖRNEK özellik çıkarıcı (gerçek modelinkiyle değiştirilmeli)
-│   ├── models/
-│   │   └── README.md                  # model.joblib + model_meta.json bekleniyor (şu an boş)
-│   ├── metrics/
-│   │   ├── README.md                  # experiment_results.json bekleniyor
-│   │   └── experiment_results.example.json  # Sentetik demo deney sonuçları (is_demo: true)
-│   └── tests/                         # conftest.py, test_api.py, test_metrics_store.py, test_predictor.py, test_url_validation.py
-├── frontend/                          # React 19 + TypeScript + Vite 7 + Tailwind CSS 4 web prototipi
-│   ├── .env / .env.example            # VITE_API_MODE=demo, VITE_MAX_UPLOAD_MB=5, proxy hedefi 127.0.0.1:8000
-│   ├── package.json / vite.config.ts / playwright.config.ts / tsconfig*.json
-│   ├── e2e/                           # Playwright masaüstü ve mobil (Pixel 7) E2E testleri
-│   └── src/
-│       ├── App.tsx / config.ts / main.tsx / index.css
-│       ├── api/                       # analyzer.ts, apiAnalyzer.ts, demoAnalyzer.ts, client.ts, schemas.ts, types.ts, useBackendHealth.ts
-│       ├── qr/                        # decoder.ts (zxing-wasm), fileValidation.ts, useCameraScanner.ts
-│       ├── lib/                       # contentType.ts, urlInput.ts, featureLabels.ts, format.ts, errors.ts
-│       ├── pages/                     # AnalyzePage.tsx, MetricsPage.tsx, HistoryPage.tsx
-│       ├── components/                # AppHeader, AppFooter, DemoBanner, QrDropzone, CameraPanel, UrlForm, FinderFrame, result/*
-│       ├── charts/                    # MetricsTable, MetricsCharts (Recharts), ConfusionMatrix, ChartParts, chartTheme
-│       ├── metrics/                   # metricsSource.ts, consistency.ts
-│       ├── history/                   # historyStore.ts, useHistory.ts (tarayıcı localStorage, son 50 kayıt)
-│       ├── routing/                   # useHashRoute.ts
-│       └── demo/                      # demoMetrics.json (sentetik demo verisi)
-├── Ogrenci3_Teslim_V2/                # Eğitilmiş Random Forest model teslim paketi (7.6 MB model)
-│   ├── README.md                      # Model özellikleri, kısıtları ve V2 kontrol notları
-│   ├── optimize_model.joblib          # Eğitilmiş RandomForestClassifier (150 ağaç, 14 özellik)
-│   ├── optimize_model_bilgi.json      # Model hiperparametreleri, 14 özellik listesi, eşik=0.5, CV skorları
-│   ├── url_ayristir.py                # Öğrenci 1 URL ayrıştırıcısının birebir kopyası
-│   ├── ozellikler.py                  # URL'den özellik çıkarma (V2 query_param_count düzeltmeli)
-│   ├── tahmin.py                      # CLI ve Python tahmin modülü (tahmin_et)
-│   ├── entegrasyon_kontrol.py         # Eğitim CSV özellikleri ile kod çıktısı uyum kontrolü
-│   ├── son_kontrol.py                 # Eğitim/test CSV tam uyum + girdi testleri + özellik önem grafiği
-│   └── requirements.txt               # Sabitlenmiş sürümler (scikit-learn==1.6.1, pandas==2.3.3, tldextract==5.3.0...)
-└── quishing-projesi/
-    └── quishing-projesi/              # Öğrenci 1 & Öğrenci 2 veri, QR/URL, EDA ve denetim deposu
-        ├── README.md
-        ├── requirements.txt
-        ├── .github/workflows/gunluk_toplama.yml  # Günlük 08:00 TR otomatik tehdit URL toplama aksiyonu
-        ├── src/
-        │   ├── qr/qr_coz.py           # zxing-cpp + OpenCV + WeChat QR çözücü ve içerik türü belirleyici
-        │   ├── url/url_ayristir.py    # Çevrimdışı tldextract tabanlı URL normalizasyon ve ayrıştırma
-        │   └── veri/                  # toplama.py + USOM API, sözlük ve Türkiye özellik karşılaştırma betikleri (12 betik)
-        ├── veri_hazirla.py / ana_veri_seti_olustur.py / veriyi_bol.py / veriyi_ayir_duzeltilmis.py / ...
-        ├── qr_dayaniklilik_testi.py / qr_goruntu_test.py / qr_test_gorselleri.py / qr_url_entegrasyon_test.py
-        ├── eda_raporu_olustur.py / veri_karti_olustur.py / tranco_indir.py / tranco_karsilastir.py / turkiye_test_adaylari.py
-        ├── tests/                     # test_ayristirma.py + qr_ornekleri/ (normal_url.png, wifi.png, normal_metin.png)
-        ├── data/
-        │   ├── raw/                   # master.csv (478.084 kayıt, 34 MB), 2026-11-04.csv, master_yedek.csv
-        │   ├── external/              # url_features_extracted1.csv (LegitPhish), tranco_normal_adaylari.csv (10.000), tranco_manifest.json
-        │   ├── processed/             # ana_veri_seti.csv (101.161), egitim_verisi.csv (78.949), test_verisi.csv (22.212), usom_inceleme.csv (477.784), turkiye_test_adaylari*.csv vb.
-        │   └── denetim/               # 2 seviyeli USOM eşleşme, Türkiye özellik analizleri, PNG grafikleri, 200 kayıtlık denetim
-        ├── ogrenci2_teslim/           # Model aşamasına teslim edilen paket (egitim/test CSV, veri_karti.md, EDA_RAPORU.md, LITERATUR_INCELEMESI.md, 2 PDF, TESLIM_NOTU.md)
-        ├── ogrenci2_teslim_guncel.zip.zip
-        └── rapor/                     # 12 adet Excel/CSV denetim raporu ve boş literatur_tablosu.csv şablonu
+│   │   ├── main.py               # /api/health, /api/analyze, /api/metrics
+│   │   ├── v15_risk.py           # V15 puanlama (teslim paketindeki risk.py ile aynı)
+│   │   ├── v15_predictor.py      # Üç bantlı karar, ters bölü kuralı, bütünlük kontrolü
+│   │   ├── predictor.py          # Model türü seçimi; özellik tablosu kullanan modeller için yükleyici
+│   │   ├── url_validation.py     # Ağsız URL doğrulama
+│   │   └── schemas.py, metrics_store.py, config.py, features_example.py, v8_features.py
+│   ├── models/                   # model.joblib (V15), lock.json (SHA-256), model_meta.json
+│   ├── metrics/                  # experiment_results.json, gerçek QR testi, dış kümeler, kıyas sonuçları
+│   ├── scripts/                  # generate_metrics.py, kisayol_denetimi.py, benchmark/
+│   └── tests/                    # pytest
+├── frontend/                     # React 19 + TypeScript + Vite 7 + Tailwind CSS 4
+│   ├── src/                      # api, qr, lib, pages, components, charts, metrics, history, routing, demo
+│   └── e2e/                      # Playwright testleri (masaüstü ve Pixel 7)
+├── quishingv15/                  # V15 teslim paketi: model, RAPOR.md, test tahminleri
+├── Ogrenci3_Teslim_V8/           # Önceki model paketi (V8), kayıt için
+└── quishing-projesi/quishing-projesi/   # Veri toplama, temizleme, QR/URL betikleri, veri setleri, EDA
 ```
+
+V2 paketi (`Ogrenci3_Teslim_V2/`) depoda yer almamaktadır.
 
 ---
 
 ## 3. Sistem Mimarisi ve Veri Akışı
 
-### 3.1 Genel Mimari Diyagramı
+### 3.1 Genel Mimari
 
 ```mermaid
 flowchart LR
-    subgraph VeriKatmani["1. Veri ve Hazırlama (quishing-projesi)"]
-        LP["LegitPhish\n(100.861 işlenmiş)"] --> ANA["ana_veri_seti.csv\n(101.161 kayıt)"]
-        OP["OpenPhish\n(300 oltalama)"] --> ANA
-        ANA --> SPLIT["GroupShuffleSplit\n(kayitli_alan_adi bazlı)"]
-        SPLIT --> TR["egitim_verisi.csv (78.949)"]
-        SPLIT --> TE["test_verisi.csv (22.212)"]
-        RAW["Günlük Toplama\n(OpenPhish + USOM + URLhaus)"] --> USOM["Yan Havuzlar:\nUSOM (477.784) & Tranco (10.000)\n(Eğitime dahil edilmedi)"]
+    subgraph Tarayici["Tarayıcı (React + Vite)"]
+        UI["Görsel / kamera / elle URL"] --> WASM["zxing-wasm\nQR çözme"]
+        WASM --> CT["İçerik türü ayrımı\n(URL, Wi-Fi, SMS, metin...)"]
+        CT -- "URL değil" --> GEN["Genel güvenlik uyarısı"]
     end
-
-    subgraph ModelKatmani["2. ML Modeli (Ogrenci3_Teslim_V2)"]
-        TR --> RF["Random Forest\n(150 ağaç, 14 özellik)"]
-        RF --> JOB["optimize_model.joblib\n+ optimize_model_bilgi.json"]
-        OZ["ozellikler.py\n+ url_ayristir.py"] --> RF
+    subgraph Sunucu["Sunucu (FastAPI)"]
+        VAL["URL doğrulama\n(ağ isteği yok)"] --> KAN["Kanonikleştirme\n(https, www, utm atılır)"]
+        KAN --> VEC["Karakter TF-IDF\n(3–7 n-gram, 200.000 özellik)"]
+        VEC --> SVM["Doğrusal SVM\n+ lojistik kalibrasyon"]
+        SVM --> BANT["Üç bant\n0,66 ve 0,916"]
     end
-
-    subgraph WebKatmani["3. Web Prototipi (frontend + backend)"]
-        UI["Tarayıcı (React + Vite)\nGörsel / Kamera / Manuel URL"] --> WASM["zxing-wasm\n(Tarayıcı içi QR çözme)"]
-        WASM --> CT["İçerik Türü Ayrımı\n(URL / Wi-Fi / SMS / Metin...)"]
-        CT -- "Yalnızca HTTP/HTTPS URL" --> API["FastAPI Backend\nPOST /api/analyze"]
-        API --> VAL["url_validation.py\n(Ağ isteği yapmaz)"]
-        VAL --> PRED["predictor.py\n(Şu an models/ BOŞ -> 503)"]
-        DEMO["demoAnalyzer.ts\n(Aktif: VITE_API_MODE=demo)"] -. "Demo Modu" .-> CT
-    end
-
-    JOB -. "Henüz bağlanmadı" .-> PRED
+    CT -- "yalnızca URL metni" --> VAL
+    BANT -- "risk puanı ve karar" --> SONUC["Sonuç kartı ve yerel geçmiş"]
+    HEDEF["QR'daki site"]
+    SVM -. "hiçbir zaman bağlanılmaz" .- HEDEF
 ```
 
 ### 3.2 Katman Katman Teknik İnceleme
 
 #### A. Veri Toplama ve Hazırlama Hattı (`quishing-projesi/quishing-projesi`)
 - **Günlük Otomatik Toplama:** `.github/workflows/gunluk_toplama.yml` her gün Türkiye saatiyle 08:00'de (`0 5 * * *` UTC) `src/veri/toplama.py` betiğini çalıştıracak şekilde yapılandırılmıştır. OpenPhish, USOM ve URLhaus listelerini **listelenen URL'lere asla istek atmadan** indirir ve `data/raw/master.csv` (478.084 kayıt) dosyasında toplar.
-- **Ana Eğitim/Test Veri Seti:**
+- **İlk Ana Veri Seti (V2 dönemi; V15'in eğitiminde kullanılmadı, bkz. §4.2):**
   - Kaynak 1: **LegitPhish** (Potpelwar ve diğerleri, 2025; orijinal 101.219 kayıt) → tekrar, eksik etiket ve geçersiz URL temizliği sonrası **100.861 kayıt** (37.380 Normal, 63.481 Oltalama; kaynak etiketleri `0=Phishing, 1=Legitimate` iken projede `0=Normal, 1=Oltalama` olarak çevrilmiştir).
   - Kaynak 2: **OpenPhish** → **300 oltalama kaydı** (etiket = 1).
   - Birleşim (`ana_veri_seti.csv`): **101.161 kayıt** (37.380 Normal [%36,95], 63.781 Oltalama [%63,05]), 32 sütun, 0 eksik etiket, 0 tekrarlı URL.
@@ -171,110 +121,148 @@ flowchart LR
    - `useCameraScanner.ts`: Canlı kamera taraması destekler.
    - `contentType.ts`: 11 QR içerik türünü tanır (`url`, `wifi`, `sms`, `phone`, `email`, `contact`, `geo`, `calendar`, `crypto`, `other-scheme`, `text`). Wi-Fi QR'larındaki parolayı (`P:`) maskeler; yalnızca `url` türünü model analizine yönlendirir.
 
-#### C. URL Ayrıştırma ve Özellik Mühendisliği
-- `url_ayristir.py` (hem `quishing-projesi` hem `Ogrenci3_Teslim_V2` içinde **birebir aynı kod**):
-  - `hxxp`/`[.]` etkisizleştirmesini geri alır, şema yoksa `http://` ekler, `tldextract.TLDExtract(suffix_list_urls=())` ile çevrimdışı ayrıştırır, `ipaddress` ve `idna`/Punycode (`xn--`) tespiti yapar.
-- `ozellikler.py` (Modelin kullandığı **14 sayısal özellik** — `optimize_model_bilgi.json` `deney: "B"`):
-  1. `url_length`
-  2. `has_ip_address`
-  3. `dot_count`
-  4. `url_entropy`
-  5. `token_count`
-  6. `subdomain_count`
-  7. `query_param_count`
-  8. `tld_length`
-  9. `path_length`
-  10. `has_hyphen_in_domain`
-  11. `number_of_digits`
-  12. `suspicious_file_extension` (`.exe`, `.scr`, `.bat`, `.cmd`, `.js`, `.vbs`, `.ps1`, `.zip`)
-  13. `domain_name_length`
-  14. `percentage_numeric_chars`
-- **Önemli Metodolojik Karar:** Veri setindeki 15 sayısal özellikten `https_flag`, model eğitiminde **bilinçli olarak çıkarılmıştır**. EDA raporuna göre Normal (0) kayıtların %100'ü HTTPS iken Oltalama (1) kayıtlarının yalnızca %5,5'i HTTPS olduğu için bu özellik yapay bir veri sızıntısı/kolay kestirim riski taşımaktadır.
-- **V2 Düzeltmesi:** `veri_hazirla.py` içinde `len(parse_qsl(sorgu))` kullanılırken `Ogrenci3_Teslim_V2/ozellikler.py` içinde `sum("=" in alan and bool(alan.split("=", 1)[1]) for alan in sorgu.split("&"))` kullanılmıştır (sorgu parametreleri yalnızca `&` ile ayrılır ve boş değerler sayılmaz).
+#### C. Çalışan Model: V15 (`backend/app/v15_risk.py`, `backend/models/`)
+- **Eğitim verisi:** PhreshPhish + Phish360. 13.901 eğitim, 3.162 kalibrasyon, 2.348 seçim, 3.603 iç test satırı; ayrım
+  kayıtlı alan adı düzeyinde.
+- **Kanonikleştirme:** Şema (`http/https`), baştaki `www.` ve `utm_*` parametreleri atılır; basit `campaign`/`ref`
+  etiketleri de puanlamaya girmez.
+- **Temsil:** Adresin kendisi, harf/rakam biçimi (`Menu12` → `Aaaa00`) ve biçimin sıkıştırılmış hali yan yana yazılır;
+  3–7 karakterlik n-gram'lar TF-IDF ile ağırlıklandırılır (200.000 özellik).
+- **Sınıflandırıcı:** Doğrusal SVM (`C=2`), ardından ayrı kalibrasyon verisinde lojistik dönüşüm.
+- **Model seçimi:** 12 aday arasından, her iki seçim kaynağında en çok %2 yanlış alarm şartını sağlayıp zayıf kaynaktaki
+  yakalaması en yüksek olan seçildi. Eşik 0,9157; test sonrasında değiştirilmedi.
+- **Üç bant:** 0,9157 ve üstü zararlı; 0,66–0,9157 şüpheli; altı normal. 0,66 sınırı, Trad & Chehab ile PhiUSIIL'in
+  normal adreslerinin en çok %10'una uyarı verecek şekilde seçildi; Hyphen zaman testine bakılmadı.
+- **Ters bölü kuralı:** `\` içeren adres `/` ile düzeltilip puanlanır ve en az "şüpheli" sayılır.
+- **Bütünlük:** `model.joblib` SHA-256 özeti `lock.json` ile tutmazsa yüklenmez. Dosya yaklaşık 2,9 MB, tahmin 1 ms'den kısa.
+- **Açıklama:** V15 tahmin başına açıklama döndürmez; arayüz bunu açıkça belirtir.
 
-#### D. Eğitilmiş Makine Öğrenmesi Modeli (`Ogrenci3_Teslim_V2/`)
-- **Algoritma:** `RandomForestClassifier(n_estimators=150)` (`scikit-learn==1.6.1`, Python 3.9'da eğitilmiş).
-- **Karar Eşiği:** `0.5` (`1` = oltalama şüphesi, `0` = düşük model riski).
-- **Kayıtlı CV Performansı (`optimize_model_bilgi.json`):** `selection_metric = pooled_oof_f1`, `cv_f1 = 0.99586`, `cv_recall = 0.99914`.
-- **Kayıtlı Test Kümesi Performansı (`Ogrenci3_Teslim_V2/README.md`):** 22.212 test kaydında 22.177 doğru, 28 yanlış alarm (FP), 7 kaçırılan pozitif (FN).
-- **Kısıt Notu (README'den):** Aynı veri kaynaklarına ait tutulan test setidir; bağımsız gerçek dünya doğrulaması değildir ve OpenPhish testte yalnızca 29 kayıt içermektedir.
+#### D. Sunucu (`backend/app/`)
+- `GET /api/health` model durumunu, `POST /api/analyze` tahmini, `GET /api/metrics` deney sonuçlarını döndürür.
+- Model yoksa ya da bozuksa sahte tahmin üretilmez, **503** döner. Modelin ayrıştıramadığı adreste **422** döner.
+- Girdi: yalnızca `http`/`https`, en çok 2048 karakter, boşluk ve görünmez karakter yok. Hedef adrese bağlanılmaz;
+  testler ağ çağrılarını engelleyerek bunu doğrular.
 
-#### E. Backend API (`backend/app/`)
-- **Framework:** FastAPI + Pydantic v2 + Joblib.
-- **Uç Noktalar:**
-  - `GET /api/health` — Sunucu, model yüklenme durumu (`model_loaded`, `model_error`) ve metrik mevcudiyeti.
-  - `POST /api/analyze` — URL doğrulama → özellik çıkarımı (ağ isteği olmadan) → `predict_proba` → karar (`malicious`, `benign`, `uncertain`) + `top_features` (`shap`, `global`, `auto`, `none`). Model yoksa **sahte tahmin üretmez**, HTTP **503** (`model_not_available`) döner. Eksik özellikte HTTP **500** (`feature_mismatch`) döner.
-  - `GET /api/metrics` — `backend/metrics/experiment_results.json` dosyasını her istekte okur; yoksa HTTP **404** döner.
-- **Güvenlik:** Hedef URL'ye kesinlikle bağlanmaz; `url_validation.py` ile en fazla 2048 karakter, yalnızca `http`/`https`, boşluk/görünmez karakter engeli ve geçerli alan adı/IP zorunluluğu (`localhost` reddedilir) uygular.
-
-#### F. Frontend Web Prototipi (`frontend/src/`)
-- **Yığın:** React 19, TypeScript 5.9, Vite 7, Tailwind CSS 4, Recharts 3, Zod 4, `tldts` 7, `zxing-wasm` 2.2.
-- **Sayfalar (Hash Routing):**
-  1. **Analiz (`AnalyzePage.tsx`):** QR görseli sürükle-bırak/seçim, panodan yapıştırma (`Ctrl+V` / `Cmd+V`), canlı kamera taraması, elle URL girişi, çoklu QR seçimi, URL dışı içerik uyarısı, `ProbabilityMeter`, `UrlAnatomy` (kayıtlı alan adı vurgulu; **tıklanabilir bağlantı yok**, yalnızca kopyala düğmesi), `TopFeatures` ve `FeatureTable`.
-  2. **Model Performansı (`MetricsPage.tsx`):** Özet metrik tablosu, Recharts grup ve tekil bar grafikleri (F1, Yanlış Alarm Oranı), ROC eğrisi, model bazlı karmaşıklık matrisi ve özellik önemi grafiği. JSON yükleme düğmesi içerir ve `consistency.ts` ile raporlanan metriklerin karmaşıklık matrisiyle tutarlılığını otomatik denetler.
-  3. **Analiz Geçmişi (`HistoryPage.tsx`):** Son 50 analizi yalnızca tarayıcı `localStorage`'da tutar; iki aşamalı temizleme onayı içerir.
-- **Demo/API İzolasyonu:** `Analyzer` soyutlaması sayesinde sonuç kaynağı (`demo` / `api`) API yanıtından değil servisten atanır. Demo modunda üstte taramalı banner, sonuç kartında "Demo sonucu" etiketi ve metrik sayfasında "Sentetik demo verisi" uyarısı gösterilir.
+#### E. Arayüz (`frontend/src/`)
+- **Analiz:** sürükle-bırak, dosya seçme, yapıştırma, canlı kamera, elle giriş, çoklu QR seçimi; alan adı vurgulu ve
+  tıklanamayan adres gösterimi. Canlı kamera yalnızca `https` veya `localhost` adresinde açılır.
+- **Model performansı:** V11–V15 karşılaştırması, değerlendirme kümeleri, gerçek QR denemesi, 12 hedefin durumu, literatür
+  kıyası. Raporlanan metrikler karmaşıklık matrisinden yeniden hesaplanıp denetlenir.
+- **Geçmiş:** son 50 analiz, yalnızca tarayıcının `localStorage` alanında.
+- **Demo modu** gerçek sonuçla karışmayacak şekilde her ekranda işaretlidir.
 
 ---
 
-## 4. Bitirme Projesi Planı ile Mevcut Durum Eşleştirmesi
+## 4. Model Geliştirme Süreci ve Bulgular
 
-Fotoğrafta verilen 3 öğrencili, 10 haftalık çalışma planına göre mevcut depo durumu:
+### 4.1 Sürümler
 
-| Sorumluluk / Aşama | Planlanan İşler | Depodaki Mevcut Durum | Eksik / Kalan İşler |
-|---|---|---|---|
-| **Öğrenci 1** | Literatür, veri toplama, QR/URL ayrıştırma, veri setinin hazırlanması | `qr_coz.py`, `url_ayristir.py`, `toplama.py`, GitHub Actions günlük toplama, `master.csv` (478K+), LegitPhish+OpenPhish birleştirme, `GroupShuffleSplit` bölme, QR dayanıklılık testi (15/15) ve USOM/Tranco/Türkiye analizleri tamamlanmış. | `rapor/literatur_tablosu.csv` boş şablon kalmış (asıl literatür incelemesi `ogrenci2_teslim/LITERATUR_INCELEMESI.md` ve PDF'inde bulunuyor). |
-| **Öğrenci 2** | Özellik mühendisliği, modelleme, çapraz doğrulama, performans analizi | `egitim_verisi.csv`, `test_verisi.csv`, `EDA_RAPORU.md`, `veri_karti.md`, `VERI_KAYNAKLARI_VE_ETIKETLEME.md`, `Akademik_Rapor_Veri_Hazirlama_Son_Duzenleme.pdf` ve Random Forest `optimize_model.joblib` çıktısı mevcut. | **Logistic Regression, Random Forest ve XGBoost** karşılaştırmalı model eğitim/hiperparametre/CV/hata analizi betikleri ve bunlardan üretilmiş gerçek `experiment_results.json` dosyası depoda yok. |
-| **Öğrenci 3** | Web arayüzü, model entegrasyonu, test senaryoları, sonuç görselleştirme | Web arayüzü (`frontend/`), FastAPI iskeleti (`backend/`), `API_SOZLESMESI.md`, `TEST_SENARYOLARI.md`, `Ogrenci3_Teslim_V2/` aday tahmin paketi hazır. | Model (`optimize_model.joblib`) ve özellik çıkarıcı (`ozellikler.py`) henüz `backend/models/` ve `backend/.env` ile web arayüzüne bağlanmamış; `frontend/.env` halen `demo` modunda. |
-| **Ortak** | Araştırma sorusu, rapor yazımı, TÜBİTAK 2209-A formu ve sunum | Literatür ve veri hazırlama PDF/Markdown raporları mevcut; arayüz deney sonuçlarını doğrudan okuyacak altyapıya sahip. | Gerçek 3 model karşılaştırma tabloları/grafikleri, manuel kullanıcı denemeleri (M1–M20), final bitirme projesi raporu, poster/sunum ve TÜBİTAK 2209-A başvuru metni. |
+| Sürüm | Yöntem | Sonuç |
+|---|---|---|
+| V2 (3 Aralık) | Random Forest, 14 sayısal özellik | Kendi testinde %99,84 (22.212 URL). `path_length > 0` kısayolu: yolu olan normal sitelere zararlı dedi |
+| V8 | TF-IDF + lojistik regresyon | `www` kısayolu: 5 gerçek zararsız QR'ın 4'ünde yanlış alarm |
+| V11 – V14 | Ara sürümler | Aynı iç testte yakalama %41,7 → %70,0 |
+| **V15 (12 Aralık)** | Karakter TF-IDF + doğrusal SVM + kalibrasyon | **Çalışan model.** V14 ile aynı kararlar; geniş denetim paketi |
+
+### 4.2 Kök neden: kısayol öğrenme
+
+İlk eğitim verisinde (78.949 URL) etiket, içeriğe bakmadan yalnızca adresin yapısından tahmin edilebiliyordu:
+
+| Yapısal özellik | Normal | Zararlı |
+|---|---:|---:|
+| `www` ile başlıyor | %99,1 | %1,1 |
+| Alan adından sonra yol var | %1,2 | %99,0 |
+| `https` kullanıyor | %100 | %6,6 |
+
+Yalnızca "www var mı" bilgisi AUC 0,990 veriyor. Eğitim ve test aynı kaynaklardan geldiği için bu durum %99,84 doğruluk
+olarak görünüyordu. Bu nedenle V2 dönemindeki üçlü algoritma karşılaştırması (F1 0,99+) geçerli sayılmamaktadır. Denetim
+betiği: `backend/scripts/kisayol_denetimi.py`.
+
+### 4.3 Çalışan V15'in sonuçları (eşik 0,9157)
+
+| Küme | n | Yakalama | Yanlış alarm | AUC | Kalibrasyon hatası (ECE) |
+|---|---:|---:|---:|---:|---:|
+| İç test | 3.603 | %70,0 | %1,5 | 0,974 | 0,023 |
+| Phish360 (tanılama) | 2.005 | %75,9 | %1,6 | 0,973 | 0,035 |
+| PhreshPhish harici | 992 | %71,7 | %2,4 | 0,960 | 0,043 |
+| **Hyphen 2026 (zaman testi)** | 995 | **%64,4** | %4,7 | 0,951 | 0,111 |
+| Mendeley QR görselleri | 524 | %49,3 | %1,0 | 0,857 | 0,095 |
+| UCI PhiUSIIL | 171.903 | %39,2 | %2,1 | 0,832 | 0,091 |
+
+İç testte doğruluk %83,5, kesinlik %98,2, F1 0,817 (TP 1.328, FN 568, FP 25, TN 1.682). Hyphen testinde şüpheli bandı dahil
+uyarı oranı oltalamada %81,4, normal adreslerde %8,1.
+
+**Gerçek QR denemesi (5 zararsız QR):** Adidas ×2 ve DeFacto zararlı, Voultage ve Puma şüpheli çıktı. Yanlış alarm 3/5;
+örnek sayısı oran vermek için yetersizdir.
+
+### 4.4 Literatürle kıyas
+
+| Trad & Chehab veri setinde yöntem | Doğruluk | AUC |
+|---|---:|---:|
+| V15 mimarisi, aynı rastgele bölme, yeniden eğitilmiş | **%96,8** | 0,989 |
+| V15 mimarisi, alan adına göre gruplu bölme | %95,2 | 0,983 |
+| Lojistik regresyon (aynı karakter özellikleri) | %96,4 | 0,988 |
+| XGBoost (52 sözcüksel özellik) | %90,0 | 0,962 |
+| Random Forest (52 sözcüksel özellik) | %89,6 | 0,957 |
+| Çalışan V15, yeniden eğitilmeden | %85,0 | 0,942 |
+| LightGBM, QR pikselleri (Trad & Chehab 2025) | %82,9 | 0,911 |
+| CNN, QR pikselleri (MDPI Electronics 2026) | %81,1 | 0,895 |
+
+Makaleler QR'ın piksellerine, bu proje çözülmüş adrese bakar. Veri 2014 tarihli adreslerden üretilmiştir. Ayrıştırılamayan
+392 adres zararlı sayılmıştır (368'i gerçekten oltalama).
+
+PhiUSIIL veri setinde %99 bildiren sonuçlar büyük ölçüde kısayoldan gelir: normal adreslerin tamamı `https://www.` ile
+başlar. Şema ve `www` verildiğinde yöntemimiz de %99,5, verilmediğinde %87,0 alır. Ayrıntı ve kaynaklar:
+[docs/LITERATUR_KARSILASTIRMA.md](docs/LITERATUR_KARSILASTIRMA.md).
 
 ---
 
-## 5. Tespit Edilen Boşluklar, Uyumsuzluklar ve Riskler
+## 5. Görev Dağılımı ve Durum
 
-### 5.1 Kritik Entegrasyon Boşlukları
-
-1. **`backend/models/` boşluğu:** `backend/app/predictor.py` dosyası `backend/models/model.joblib` ve `backend/models/model_meta.json` beklemektedir. Eğitilmiş model ise farklı adlarla [`Ogrenci3_Teslim_V2/optimize_model.joblib`](Ogrenci3_Teslim_V2/optimize_model.joblib) ve [`Ogrenci3_Teslim_V2/optimize_model_bilgi.json`](Ogrenci3_Teslim_V2/optimize_model_bilgi.json) dosyalarında durmaktadır. Meta şema alanları (`model_name`, `model_version`, `feature_names`, `threshold`, `positive_label`, `explanation`) henüz `model_meta.json` formatına dönüştürülmemiştir.
-2. **Özellik çıkarıcı bağlantısı yok:** `backend/.env` henüz oluşturulmamıştır (`.env.example` içinde varsayılan `app.features_example:extract_features` tanımlıdır). Ayrıca [`Ogrenci3_Teslim_V2/ozellikler.py`](Ogrenci3_Teslim_V2/ozellikler.py) içinde `from url_ayristir import url_ayristir` düz (flat) import kullanıldığı için backend paketinden doğrudan `importlib.import_module` ile yüklenirken `PYTHONPATH` veya paket yolu uyarlaması gerekecektir.
-3. **Backend bağımlılıkları eksik:** [`backend/requirements.txt`](backend/requirements.txt) içinde `scikit-learn==1.6.1` ve `tldextract==5.3.0` halen yorum satırıdır; mevcut ortamda `fastapi`, `uvicorn`, `httpx` paketleri kurulu değildir.
-4. **Frontend Demo modunda:** [`frontend/.env`](frontend/.env) içinde `VITE_API_MODE=demo` ayarlıdır.
-5. **Gerçek deney sonuçları yok:** `backend/metrics/experiment_results.json` dosyası mevcut değildir; arayüzdeki performans sayfası yalnızca sentetik `demoMetrics.json` veya `experiment_results.example.json` verisini gösterebilmektedir.
-6. **Türkçe özellik etiketi uyumsuzluğu:** [`frontend/src/lib/featureLabels.ts`](frontend/src/lib/featureLabels.ts) içindeki örnek etiket adlarının bir kısmı (`digit_count`, `digit_ratio`, `domain_length`, `entropy`) modelin gerçek 14 özellik adıyla (`number_of_digits`, `percentage_numeric_chars`, `domain_name_length`, `url_entropy`, `dot_count`, `token_count`, `query_param_count`, `tld_length`, `has_hyphen_in_domain`, `suspicious_file_extension`) eşleşmemektedir. Bu özellikler arayüzde hata vermez ancak Türkçe etiket yerine ham İngilizce anahtar adıyla görünür.
-
-### 5.2 Doğrulama ve Test Bulguları (Bu Taramada Gözlemlenen)
-
-Bu tarama sırasında çalıştırılan komutlardan elde edilen gerçek sonuçlar aşağıdadır:
-
-- **Backend pytest (`cd backend && python3 -m pytest -v`):** **31 passed, 1 skipped** (`test_metrics_store.py`, `test_predictor.py`, `test_url_validation.py` geçti; `test_api.py` sistemde `fastapi` kurulu olmadığı için atlandı).
-- **Veri/QR/URL pytest (`cd quishing-projesi/quishing-projesi && python3 -m pytest -v`):** **15 passed, 1 skipped** (`test_ayristirma.py` URL ve QR boş görsel testleri geçti; `test_qr_gidis_donus` sistemde `qrcode` paketi kurulu olmadığı için atlandı).
-- **Frontend birim testleri (`cd frontend && npm test` — Vitest 3.2.7, Node v25.2.1):** **10 test dosyası / 104 test başarısız**. Başlıca nedenler:
-  - Ortamdaki `Node v25.2.1` sürümünün yerleşik `--localstorage-file` davranışı nedeniyle `src/test/setup.ts` içindeki `window.localStorage?.clear()` çağrısının `TypeError: window.localStorage?.clear is not a function` hatası vermesi (`README.md` Node 20 veya 22 önermektedir),
-  - `src/qr/decoder.test.ts` dosyasının `node` ortamında çalışırken `setup.ts` içindeki `window` referansına takılması,
-  - `src/qr/fileValidation.test.ts` içinde `file.slice(...).arrayBuffer is not a function` jsdom hatası.
-- **Frontend tip kontrolü (`cd frontend && npm run typecheck`):** `e2e/helpers.ts:12` içinde `document` tipi tanınmadığı için **2 TypeScript hatası (`TS2584`)** verdi; `src/` uygulama kodunda tip hatası raporlanmadı.
-- **E2E (`npm run test:e2e`):** Bu taramada çalıştırılmadı.
-
-### 5.3 Metodolojik ve Veri Hijyeni Notları
-
-- **Veri ve model sınırlılıkları:** Ana eğitim/test setindeki zararlı URL'lerin ezici çoğunluğu LegitPhish kaynaklıdır (63.481/63.781); OpenPhish test setinde yalnızca 29 kayıtla temsil edilmektedir. Gerçek QR fotoğrafları ve canlı kullanıcı denemeleri henüz yapılmamıştır.
-- **Depo hijyeni:** `quishing-projesi/quishing-projesi/` şeklinde iç içe klasör yapısı, yedek betikler (`veri_hazirla_yedek.py`, `veri_bol.yedek.py`, `turkiye_ayni_yontem_ozellik_karsilastirmasi_eski.py`), sıkıştırılmış arşiv (`ogrenci2_teslim_guncel.zip.zip`) ve bazı betik/raporlarda geliştiriciye özel mutlak yol referansları (`C:\Users\Mahmut\...`, `~/Desktop/Quishing_Ogrenci2`) bulunmaktadır.
+| Sorumlu | Tamamlanan | Kalan |
+|---|---|---|
+| **Öğrenci 1 – veri** | Günlük tehdit listesi toplama, 101.161 kayıtlık temiz set, sızıntısız bölme, EDA, veri kartı, QR/URL ayrıştırma, USOM ve Türkiye denetimleri | En az 200 zararsız gerçek QR; marka, kısa link ve platform listeleri; tam sayfa adresli normal veri |
+| **Öğrenci 2 – model** | V15 modeli ve önceki sürümler, eşik ve kalibrasyon, V15 model raporu | Eğitim kodunun ve veri tarifinin depoya konması; kendi verimizde LR / RF / XGBoost kıyası; hata analizi; V16 |
+| **Öğrenci 3 – web ve entegrasyon** | Arayüz, sunucu, V15 entegrasyonu, üç bantlı karar, performans sayfası, otomatik testler, literatür kıyas deneyleri | Otomatik kabul kapısı; elle test listesi; kullanıcı denemesi; karar açıklaması; V16 entegrasyonu |
+| **Ortak** | Literatür incelemesi, teknik belgeler | Final rapor, sunum, poster, TÜBİTAK 2209-A metni |
 
 ---
 
-## 6. Tam Entegrasyon ve Teslim İçin Önerilen Adımlar
+## 6. Doğrulama
 
-1. **Modeli Backend'e Bağlama:**
-   - `Ogrenci3_Teslim_V2/optimize_model.joblib` dosyasını `backend/models/model.joblib` olarak kopyalayın.
-   - `optimize_model_bilgi.json` verilerinden `backend/models/model_meta.json` dosyasını oluşturun (`model_name: "Random Forest"`, `model_version: "1.0"`, `feature_names`: 14 özellik, `threshold: 0.5`, `positive_label: 1`, `explanation: "auto"`).
-   - `Ogrenci3_Teslim_V2/ozellikler.py` ve `url_ayristir.py` dosyalarını backend içinden içe aktarılabilir temiz bir modüle (ör. `backend/app/quishing_features.py`) taşıyın ve `backend/.env` içinde `QUISHING_FEATURE_EXTRACTOR` olarak tanımlayın.
-   - `backend/requirements.txt` içine `scikit-learn==1.6.1` ve `tldextract==5.3.0` ekleyip sanal ortam (`.venv`) kurun.
-2. **Gerçek Deney Sonuçlarını Üretme ve Depoya Ekleme:**
-   - Logistic Regression, Random Forest ve XGBoost modellerinin aynı `egitim_verisi.csv` / `test_verisi.csv` üzerinde çalıştırıldığı eğitim ve değerlendirme betiğini depoya ekleyin.
-   - `docs/API_SOZLESMESI.md` şemasına uygun gerçek `backend/metrics/experiment_results.json` (`"is_demo": false`) dosyasını üretin.
-3. **Arayüz Tamamlama ve Doğrulama:**
-   - `frontend/src/lib/featureLabels.ts` sözlüğüne modelin 14 özelliğinin Türkçe karşılıklarını ekleyin.
-   - `frontend/.env` içinde `VITE_API_MODE=api` yaparak gerçek backend ile uçtan uca doğrulayın.
-   - Node 22 (LTS) ortamında `npm test`, `npm run typecheck` (`tsconfig.node.json` / `e2e` için `DOM` lib kontrolüyle) ve `npm run test:e2e` testlerini, Python `.venv` ortamında `backend/tests/test_api.py` dahil tüm `pytest` testlerini geçirin.
-4. **Bitirme Teslimi ve TÜBİTAK 2209-A:**
-   - `TEST_SENARYOLARI.md` içindeki 20 maddelik manuel test listesini ve gerçek kamera QR tarama denemelerini tamamlayıp sonuçları final rapora ekleyin.
-   - Yedek dosyaları ve iç içe kopya klasörleri temizleyerek teslim öncesi depo düzenini sadeleştirin.
+28 Aralık 2026'da çalıştırıldı: backend 47, arayüz 109 ve uçtan uca 25 test geçti (1 test masaüstünde bilerek atlanıyor), tip kontrolü hatasız.
+
+| Komut | Sonuç |
+|---|---|
+| `cd backend && pytest` | 47 geçti |
+| `cd frontend && npm test` | 109 geçti |
+| `cd frontend && npm run typecheck` | Hata yok |
+| `cd frontend && npm run test:e2e` | 25 geçti, 1 atlandı (demo modunda, sistemdeki Chrome ile) |
+
+Uçtan uca testler demo modunda çalışır; gerçek modelin sunucu üzerinden davranışı backend testlerinde sınanır.
+
+---
+
+## 7. Sınırlılıklar ve Riskler
+
+1. **Yalnızca adres metni:** Sayfa içeriği, yönlendirme hedefi ve alan adı sahibi bilinmez. Ele geçirilmiş gerçek siteler ve
+   kısaltılmış linklerin hedefi tespit edilemez.
+2. **Yeni oltalama:** Hyphen testinde gerçeğe benzeyen alan adlarının yalnızca %57'si yakalanıyor.
+3. **Marka kısa linkleri:** Rastgele görünen ürün kodları yanlış alarm üretiyor.
+4. **Kalibrasyon:** Puan iç testte kalibre, yeni ve farklı kaynaklarda sapıyor; saha olasılığı olarak okunmamalı.
+5. **Yeniden üretilebilirlik:** V15'in eğitim kodu ve verisi depoda yok; kısayol denetimi bu yüzden V15 verisinde yapılamadı.
+6. **Gerçek QR kanıtı:** 5 örnekle sınırlı.
+7. **Karşılaştırma:** Hyphen testinin zararsız sınıfı yalnızca teknoloji haberi bağlantılarından oluşuyor; QR'a özgü değil.
+8. **Depo düzeni:** `quishing-projesi/quishing-projesi/` iç içe yapısı, yedek betikler ve sıkıştırılmış arşiv duruyor.
+
+---
+
+## 8. Sıradaki Adımlar
+
+1. **V16:** V15'in metin puanı, alan adı özellikleriyle (Tranco sırası, marka benzerliği, barındırma platformu, isteğe bağlı
+   RDAP yaşı) XGBoost'ta birleştirilir. Kabul: Hyphen testinde yakalama en az %85, yanlış alarm en çok %5; Trad kıyasında
+   doğruluk en az %95. Plan: [docs/V16_PLANI.md](docs/V16_PLANI.md).
+2. **Gerçek QR kabul kümesi:** en az 200 zararsız QR, yanlış alarm hedefi en çok %5.
+3. **Yeniden üretilebilir eğitim** ve kendi verimizde algoritma karşılaştırması.
+4. **Elle test (M1–M20) ve kullanıcı denemesi;** katılımcılı deneme için etik kurul gereği danışmana sorulmalı.
+5. **Final rapor, sunum, poster ve TÜBİTAK 2209-A metni.**
