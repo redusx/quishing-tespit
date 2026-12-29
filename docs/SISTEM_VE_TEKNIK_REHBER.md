@@ -85,7 +85,7 @@ Klasörler: `veri/` (veri), `modeller/v15/` (çalışan modelin teslim paketi), 
 | **pandas & numpy** | Yüz binlerce satırlık CSV veri tablolarını Excel gibi ama yüzlerce kat daha hızlı işleyen veri analizi kütüphaneleri. |
 | **scikit-learn (1.6.1)** | Model eğitmek, veriyi bölmek ve başarı ölçmek için kullanılan temel yapay zekâ kütüphanesi. |
 | **tldextract** | URL'deki alt alan adı, alan adı ve `.com.tr` gibi uzantıları internete bağlanmadan ayırır. Aynı sitenin hem eğitime hem teste düşmemesi için gereklidir. |
-| **XGBoost** | Karar ağaçlarını birbirinin hatasını düzeltecek şekilde art arda eğiten, tablo verilerinde güçlü bir kütüphane. Çalışan modelde yok; literatür kıyasında denendi, V16'da birleştirici olarak planlanıyor. |
+| **XGBoost** | Karar ağaçlarını birbirinin hatasını düzeltecek şekilde art arda eğiten, tablo verilerinde güçlü bir kütüphane. Çalışan modelde yok; literatür kıyasında denendi. |
 | **OpenCV & zxing-cpp** | Python tarafında QR görsellerini okumak, bulanık veya eğik QR'ları gri tona çevirip büyütüp netleştirerek test etmek için kullanılan görüntü işleme araçları. |
 
 ---
@@ -117,7 +117,7 @@ V15'in eğitiminde yoktur, çünkü içinde 6. bölümde anlatılan **kısayol**
 ### Neden USOM ve Tranco Eğitim Setine Katılmadı?
 Depoda **477.784 USOM** kaydı ve **10.000 Tranco** popüler alan adı da var. Ancak USOM listesinde oltalama dışında zararlı
 yazılım adresleri de karışıktır ve saldırı türü tek tek doğrulanmamıştır. Tranco ise popülerliği sıralar, güvenliği
-garanti etmez. Bu yüzden ikisi de eğitim etiketi olarak kullanılmadı. Tranco sıralaması V16'da bir ipucu olarak kullanılacak.
+garanti etmez. Bu yüzden ikisi de eğitim etiketi olarak kullanılmadı. Tranco sıralaması ileride modele bir ipucu olarak eklenebilir.
 
 ### "Veri Sızıntısı" Nedir ve Nasıl Önlendi?
 Aynı sitenin iki sayfası (`ornek-banka.xyz/sayfa1` ve `ornek-banka.xyz/sayfa2`) biri eğitimde, diğeri testte olursa model
@@ -244,13 +244,13 @@ demek değildir. Ayrıntı: [LITERATUR_KARSILASTIRMA.md](LITERATUR_KARSILASTIRMA
 |---|---|---|
 | **1. QR çözümleme ve URL ayrıştırma** | Tamamlandı | Tarayıcıda `zxing-wasm`, dosya imza kontrolü, kamera, yapıştırma, çoklu QR, 11 içerik türü; Python tarafında `zxing-cpp` + OpenCV |
 | **2. Veri toplama, temizleme, EDA** | Tamamlandı, eki var | 101.161 kayıtlık set, sızıntısız bölme, EDA, veri kartı hazır. Kalan: 200 gerçek zararsız QR, marka ve platform listeleri |
-| **3. Model ve karşılaştırmalı deneyler** | Kısmen | V15 çalışıyor, literatür kıyası yapıldı. Kalan: kendi verimizde LR / RF / XGBoost kıyası, eğitim kodunun depoya eklenmesi, V16 |
+| **3. Model ve karşılaştırmalı deneyler** | Kısmen | V15 çalışıyor, literatür kıyası yapıldı. Kalan: kendi verimizde LR / RF / XGBoost kıyası, eğitim kodunun depoya eklenmesi, alan adı bilgisi |
 | **4. Web arayüzü ve entegrasyon** | Tamamlandı | Arayüz, sunucu, model ve performans sayfası uçtan uca bağlı. 28 Aralık'ta backend 47, arayüz 109 ve uçtan uca 25 test geçti (1 test masaüstünde bilerek atlanıyor), tip kontrolü hatasız |
 | **5. Rapor, sunum, poster, TÜBİTAK 2209-A** | Kısmen | Literatür, veri ve teknik raporlar hazır. Kalan: elle test (M1–M20), kullanıcı denemesi, final rapor, sunum, poster, başvuru formu |
 
 ### Sıradaki işler
-1. **V16:** modele alan adının popülerliği, markaya benzerliği ve barındırma platformu eklenir. Hedef: yeni oltalamada en az
-   %85 yakalama, en çok %5 yanlış alarm. Plan: [V16_PLANI.md](V16_PLANI.md).
+1. **Alan adı bilgisi:** modele alan adının popülerliği, markaya benzerliği ve barındırma platformu eklenir. Hedef: yeni oltalamada en az
+   %85 yakalama, en çok %5 yanlış alarm.
 2. **200 gerçek zararsız QR** ile yanlış alarm ölçümü.
 3. **Eğitim kodunun depoya konması** ve kendi verimizde algoritma kıyası.
 4. **Elle test listesi ve kullanıcı denemesi** ([TEST_SENARYOLARI.md](TEST_SENARYOLARI.md); katılımcılı deneme için etik kurul gereği sorulmalı).

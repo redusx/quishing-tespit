@@ -39,8 +39,7 @@
   - Yeni çıkan oltalamada yakalama **%64,4** (hedef %85). Şüpheli uyarıları dahil %81,4.
   - Kendi çektiğimiz 5 zararsız QR'ın **3'üne** "zararlı" dendi. 5 örnek oran vermek için çok az, ölçüt 200 QR istiyor.
   - V15'in eğitim kodu ve verisi depoda yok; model tek komutla yeniden üretilemiyor.
-- **Sıradaki adım V16:** alan adının popülerliği, markaya benzerliği ve barındırma platformu modele eklenecek
-  ([V16_PLANI.md](V16_PLANI.md)).
+- **Gelecek çalışma:** alan adının popülerliği, markaya benzerliği ve barındırma platformu modele eklenebilir (§7, C seçeneği).
 
 ---
 
@@ -157,7 +156,7 @@ eğittiğimiz model orada %99,5, şema ve `www` atılınca %87,0 alıyor
 
 ## 5. Gerçek dünyaya hazır model nasıl eğitilir: ilkeler
 
-Bu ilkeler 8 Aralık'ta belirlendi ve V16 için de geçerlidir. V15'te 4, 7 ve 8 uygulandı; 5 ve 6 büyük ölçüde,
+Bu ilkeler 8 Aralık'ta belirlendi. V15'te 4, 7 ve 8 uygulandı; 5 ve 6 büyük ölçüde,
 2 kısmen uygulandı; 1 yalnızca 5 QR ile yapılabildi; 3, 9 ve 10 açık.
 
 1. **Test, kullanım koşullarını taklit etmeli.** Asıl hedef, telefonla okutulan gerçek QR'lardır. Bunlardan oluşan bir
@@ -195,7 +194,7 @@ Bu ilkeler 8 Aralık'ta belirlendi ve V16 için de geçerlidir. V15'te 4, 7 ve 8
 | Zaman testi | ✅ Hyphen 2026 |
 | LR / RF / XGBoost karşılaştırması | 🟡 Yalnızca literatür veri setlerinde |
 | Kısayol denetimi betiği | 🟡 Betik hazır; V15'in eğitim verisi depoda olmadığı için uygulanamadı |
-| Alan adı bilgisi (popülerlik, marka benzerliği, yaş) | ❌ V16 |
+| Alan adı bilgisi (popülerlik, marka benzerliği, yaş) | ❌ Gelecek çalışma |
 | Tehdit listesi eşleşmesi, geri bildirim düğmesi, otomatik kabul kapısı | ❌ |
 | 200 QR'lık gerçek QR kümesi | ❌ 5 QR var |
 
@@ -403,7 +402,7 @@ otomatik olarak dışarıda bırakılır.
 |---|---|---|---|
 | **A. 14+ sözcüksel özellik + RF / XGBoost** (V2'nin devamı) | Açıklanabilir (SHAP), hızlı, bitirme hedefindeki karşılaştırmaya doğrudan uyuyor | Özellikler yapısal kısayola çok açık (`path_length`, `url_length`); veri dengelenmezse aynı hata | Karşılaştırmanın ana kolu, **dengelenmiş veriyle** |
 | **B. Karakter n-gram TF-IDF + doğrusal model** (V8'in devamı) | Güçlü taban, az özellik mühendisliği, hızlı | Yalnızca yazılışa bakar; gerçeğe benzeyen yeni alan adlarını kaçırır | ✅ **Seçildi ve çalışıyor: V15** (kanonik girdi, doğrusal SVM) |
-| **C. Hibrit / yığınlama** (A + B + itibar) | Genelde en iyi sonuç; hataları birbirini tamamlar | Karmaşıklık, açıklaması zor | **V16'nın yolu:** V15 puanı + alan adı özellikleri, XGBoost'ta birleştirilir |
+| **C. Hibrit / yığınlama** (A + B + itibar) | Genelde en iyi sonuç; hataları birbirini tamamlar | Karmaşıklık, açıklaması zor | Gelecek çalışma: V15 puanı + alan adı özellikleri, XGBoost'ta birleştirilir |
 | **D. Derin model** (karakter CNN, URL için ince ayarlı küçük BERT) | Literatürde yüksek başarım | Çok veri ve GPU ister, aynı kısayolu daha iyi ezberler, açıklaması zor | Kapsam dışı; "gelecek çalışma" |
 | **E. Büyük dil modeline sormak** | Sıfır eğitim, gerekçe üretebilir | Maliyet, gizlilik (URL dışarı gider), tekrarlanamaz, bitirme yöntemine uymaz | Önerilmez |
 | **F. Sayfa içeriği / ekran görüntüsü analizi** | En güçlü sinyal (marka taklidi) | URL'yi ziyaret etmek gerekir: projenin güvenlik ilkesine aykırı; yalıtılmış ortam gerektirir | Kapsam dışı; gelecek çalışma |
@@ -413,7 +412,7 @@ otomatik olarak dışarıda bırakılır.
 
 **İzlenen yol:** B kolu kanonik girdiyle eğitildi ve V15 oldu. A kolu (52 sözcüksel özellikle RF ve XGBoost) literatür veri
 setlerinde B ile karşılaştırıldı ve geride kaldı: Trad & Chehab'da SVM %96,8, LR %96,4, XGBoost %90,0, Random Forest %89,6.
-Sıradaki adım C'dir (V16). D, F ve G raporda "gelecek çalışma" olarak tartışılır.
+C, D, F ve G raporda "gelecek çalışma" olarak tartışılır; öncelik C'dedir.
 
 **Bilinen riskler ve modelin sınırları** (raporda açıkça yazılmalı):
 - **Kavram kayması:** saldırı kalıpları değişir; model periyodik olarak yeniden eğitilmeli ve zaman testiyle
@@ -463,7 +462,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılmadı (29 Aralık 2026).
 |---|---|---|---|
 | M1 | Kaynak envanteri ve kullanım koşulları | 🟡 | `veri/teslim/VERI_KAYNAKLARI_VE_ETIKETLEME.md` ve `backend/metrics/dis_kumeler/KAYNAK.md` var; her kaynağın lisansı tek listede toplanmalı |
 | M2 | Ortak kanonikleştirme paketi | 🟡 | Kural V15'in içinde çözüldü; ayrı paket ve birim testleri yok |
-| M3 | Normal sınıf için sayfa düzeyinde tam URL (sitemap, kısa linkler, `www`'siz varyantlar) | ❌ | V16'nın veri ihtiyacı (≥ 2.000 satır) |
+| M3 | Normal sınıf için sayfa düzeyinde tam URL (sitemap, kısa linkler, `www`'siz varyantlar) | ❌ | Modeli geliştirmek için gereken veri (≥ 2.000 satır) |
 | M4 | Zararlı toplamanın sürmesi | ❌ | Betik hazır, depodaki veri tek güne ait (4 Kasım 2026). İş akışı dosyası alt klasörde olduğu için GitHub onu çalıştırmıyor; kök dizindeki `.github/workflows/` altına taşınmalı |
 | M5 | **Gerçek QR korpusu** (≥ 200 normal QR: ürün, menü, bilet, fatura, afiş, kamu) | ❌ | 5 / 200. Kişisel veri içeren QR alınmaz |
 | M6 | Dengeli veri sürümü, bölmeler, kısayol denetimi | 🟡 | V15 gruplu bölmelerle eğitildi; veri dosyaları ve kısayol denetimi depoda yok |
@@ -474,7 +473,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılmadı (29 Aralık 2026).
 | Kod | Görev | Durum | Şu anki hali / kalan |
 |---|---|---|---|
 | O1 | Tek komutla eğitim hattı | ❌ | `train.py` ve `data.py` depoya konmalı; `lock.json` özetlerini içeriyor ama dosyalar yok |
-| O2 | Özellik aileleri: sözcüksel, karakter n-gram, itibar | 🟡 | Karakter n-gram V15'te; alan adı özellikleri V16'da |
+| O2 | Özellik aileleri: sözcüksel, karakter n-gram, itibar | 🟡 | Karakter n-gram V15'te; alan adı özellikleri henüz yok |
 | O3 | **LR / RF / XGBoost karşılaştırması** | 🟡 | Literatür veri setlerinde yapıldı (`backend/scripts/benchmark/`). Kendi verimizde gruplu 5 katlı CV ve McNemar testi kaldı |
 | O4 | Kalibrasyon ve iki sınır | ✅ | Eşik 0,9157 seçim kümesinde FPR ≤ %2 ile; şüpheli alt sınırı 0,66 |
 | O5 | Değerlendirme: iç test, zaman, kaynak dışı, dilimler, ablasyon | 🟡 | 6 test kümesi raporlandı; dilim metrikleri ve ablasyon kaldı |
@@ -487,13 +486,13 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılmadı (29 Aralık 2026).
 |---|---|---|---|
 | W1 | Aynı kanonikleştirme ve model paketi doğrulaması | ✅ | Sunucu, teslim paketindeki `risk.py` ile aynı kodu kullanır; SHA-256 tutmazsa model yüklenmez |
 | W2 | Karar katmanı: tehdit listesi + ML bantları + isteğe bağlı RDAP | 🟡 | Üç bant ve ters bölü kuralı var; liste eşleşmesi ve alan adı yaşı yok |
-| W3 | Performans sayfası | ✅ | Sürümler, 6 test kümesi, gerçek QR, 12 hedef, literatür kıyası. ROC / PR / kalibrasyon eğrileri V16 ile |
+| W3 | Performans sayfası | ✅ | Test sonucu, diğer modeller ve literatürle kıyas, karmaşıklık matrisi |
 | W4 | "Sonuç yanlış" geri bildirimi | ❌ | Yerel kayıt ve CSV dışa aktarma |
 | W5 | **Kabul kapısı:** GitHub Actions ile testler ve eşikler | ❌ | Testler şu an yalnızca elle çalıştırılıyor |
 | W6 | Elle testler (M1–M20) ve kullanıcı denemesi | ❌ | Liste hazır: [TEST_SENARYOLARI.md](TEST_SENARYOLARI.md) |
 | W7 | Demo ortamı | 🟡 | Bilgisayarda yerel demo çalışıyor (README §2). Telefonda canlı kamera `https` istediği için fotoğraf yükleme kullanılıyor |
 
-### Çalışma düzeni (V16 için öneri)
+### Çalışma düzeni (öneri)
 
 - Her görev bir GitHub issue'su, her değişiklik bir pull request olur; haftada bir 30 dakikalık toplantı yapılır.
 - Rapor bölümleri: giriş ve literatür (Mahmut), veri (Mahmut), yöntem ve deneyler (Ömer), sistem ve arayüz
@@ -511,19 +510,19 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılmadı (29 Aralık 2026).
 | 3 Aralık | V2 (Random Forest) web prototipine bağlandı; kendi testinde %99,84 |
 | 8 Aralık | V8 bağlandı; 5 gerçek QR ile denendi, kısayol sorunu ölçüldü, bu yol haritası yazıldı |
 | 12 Aralık | V15 bağlandı; Hyphen 2026 zaman testi eklendi |
-| 16–17 Aralık | Literatürle aynı veride kıyas, üç bantlı karar, V16 planı |
+| 16–17 Aralık | Literatürle aynı veride kıyas, üç bantlı karar |
 | 28–29 Aralık | Belgeler V15'e göre güncellendi, tüm testler yeniden çalıştırıldı |
 
 ### Kalanlar
 
-V16 için 3–4 haftalık iş sırası [V16_PLANI.md](V16_PLANI.md) §5'tedir. Önce eğitim kodunun depoya konması (O1) ile Tranco ve marka
-listeleri (veri) gelir; model, değerlendirme ve web entegrasyonu bunlara bağlıdır. Gerçek QR toplama (M5) baştan sona sürer.
+Önce eğitim kodunun depoya konması (O1) ile Tranco ve marka listeleri (veri) gelir; model, değerlendirme ve web
+entegrasyonu bunlara bağlıdır. Gerçek QR toplama (M5) baştan sona sürer.
 
 ```mermaid
 flowchart LR
     O1["O1 · eğitim kodu"] --> O2["O2 · alan adı özellikleri"]
     L["Tranco, marka ve<br/>platform listeleri"] --> O2
-    M3["M3 · tam URL'lik<br/>normal veri"] --> V["V16 eğitimi"]
+    M3["M3 · tam URL'lik<br/>normal veri"] --> V["Yeniden eğitim"]
     O2 --> V --> O5["O5 · değerlendirme,<br/>ablasyon"] --> K["Kabul ölçütleri (§8)"]
     M5["M5 · 200 gerçek QR"] --> K
     K --> W["Web entegrasyonu"]
@@ -534,7 +533,7 @@ flowchart LR
 ## 11. Final paket
 
 - [x] **Çalışan demo:** QR görseli veya bağlantı → karar (bilgisayarda yerel)
-- [x] **Performans sayfası:** sürümler, test kümeleri, gerçek QR sonuçları, hedefler, literatür kıyası
+- [x] **Performans sayfası:** test sonucu, diğer modeller ve literatürle kıyas, karmaşıklık matrisi
 - [x] **"Kısayol öğrenme" bulgusu:** V2 ve V8'in neden başarısız olduğu ve V15'te nasıl giderildiği (§4). Raporun en özgün
   katkısı olabilir.
 - [x] Veri kartı ve model raporu (`modeller/v15/RAPOR.md`)
@@ -551,8 +550,8 @@ flowchart LR
 
 | Risk | Etki | B planı |
 |---|---|---|
-| V15'in eğitim kodu veya verisi bulunamaz | V16, V15'in üzerine kurulamaz | Metin dalı, kıyas betiğindeki aynı mimariyle açık veriden yeniden eğitilir |
-| Sayfa düzeyinde normal URL toplamak zaman alır | V16 gecikir | Önce marka sitemap'leri ve kısa link listesi; Common Crawl sonra |
+| V15'in eğitim kodu veya verisi bulunamaz | Model geliştirilemez | Metin dalı, kıyas betiğindeki aynı mimariyle açık veriden yeniden eğitilir |
+| Sayfa düzeyinde normal URL toplamak zaman alır | Modelin geliştirilmesi gecikir | Önce marka sitemap'leri ve kısa link listesi; Common Crawl sonra |
 | 200 gerçek QR toplanamaz | Yanlış alarm oranı kanıtlanamaz | Ekipteki üç kişi + arkadaşlar; en az 100 ile raporla ve sayıyı açıkça yaz |
 | Zararlı QR örneği bulmak zor | Gerçek zararlı QR yok | Güncel oltalama adreslerinden **yerelde** QR üretip yalnızca okuma testinde kullan (yayımlama, açma) |
 | Kütüphane sürüm uyumsuzluğu | Model yüklenmez | scikit-learn 1.6.1 sabit; model Python 3.13 ile denendi |

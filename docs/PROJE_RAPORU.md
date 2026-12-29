@@ -66,7 +66,6 @@ quishing-tespit/
     ├── SISTEM_VE_TEKNIK_REHBER.md # Teknik bilgisi olmayanlar için anlatım
     ├── LITERATUR_KARSILASTIRMA.md # Literatür ve aynı veride kıyas
     ├── BITIRME_YOL_HARITASI.md    # Kabul ölçütleri, hedef–durum karşılaştırması, görev durumu
-    ├── V16_PLANI.md               # Sonraki model
     ├── API_SOZLESMESI.md          # Arayüz–sunucu JSON sözleşmesi
     └── TEST_SENARYOLARI.md        # 10 otomatik senaryo, 20 maddelik elle test listesi
 ```
@@ -228,8 +227,8 @@ başlar. Şema ve `www` verildiğinde yöntemimiz de %99,5, verilmediğinde %87,
 | Sorumlu | Tamamlanan | Kalan |
 |---|---|---|
 | **Öğrenci 1 – veri** | Tehdit listesi toplama betiği ve 4 Kasım görüntüsü, 101.161 kayıtlık temiz set, sızıntısız bölme, EDA, veri kartı, QR/URL ayrıştırma, USOM ve Türkiye denetimleri | En az 200 zararsız gerçek QR; marka, kısa link ve platform listeleri; tam sayfa adresli normal veri; günlük toplamanın devreye alınması |
-| **Öğrenci 2 – model** | V15 modeli ve önceki sürümler, eşik ve kalibrasyon, V15 model raporu | Eğitim kodunun ve veri tarifinin depoya konması; kendi verimizde LR / RF / XGBoost kıyası; hata analizi; V16 |
-| **Öğrenci 3 – web ve entegrasyon** | Arayüz, sunucu, V15 entegrasyonu, üç bantlı karar, performans sayfası, otomatik testler, literatür kıyas deneyleri | Otomatik kabul kapısı; elle test listesi; kullanıcı denemesi; karar açıklaması; V16 entegrasyonu |
+| **Öğrenci 2 – model** | V15 modeli ve önceki sürümler, eşik ve kalibrasyon, V15 model raporu | Eğitim kodunun ve veri tarifinin depoya konması; kendi verimizde LR / RF / XGBoost kıyası; hata analizi; alan adı bilgisinin modele eklenmesi |
+| **Öğrenci 3 – web ve entegrasyon** | Arayüz, sunucu, V15 entegrasyonu, üç bantlı karar, performans sayfası, otomatik testler, literatür kıyas deneyleri | Otomatik kabul kapısı; elle test listesi; kullanıcı denemesi; karar açıklaması |
 | **Ortak** | Literatür incelemesi, teknik belgeler | Final rapor, sunum, poster, TÜBİTAK 2209-A metni |
 
 ---
@@ -264,9 +263,9 @@ Uçtan uca testler demo modunda çalışır; gerçek modelin sunucu üzerinden d
 
 ## 8. Sıradaki Adımlar
 
-1. **V16:** V15'in metin puanı, alan adı özellikleriyle (Tranco sırası, marka benzerliği, barındırma platformu, isteğe bağlı
+1. **Alan adı bilgisi:** V15'in metin puanı, alan adı özellikleriyle (Tranco sırası, marka benzerliği, barındırma platformu, isteğe bağlı
    RDAP yaşı) XGBoost'ta birleştirilir. Kabul: Hyphen testinde yakalama en az %85, yanlış alarm en çok %5; Trad kıyasında
-   doğruluk en az %95. Plan: [V16_PLANI.md](V16_PLANI.md).
+   doğruluk en az %95.
 2. **Gerçek QR kabul kümesi:** en az 200 zararsız QR, yanlış alarm hedefi en çok %5.
 3. **Yeniden üretilebilir eğitim** ve kendi verimizde algoritma karşılaştırması.
 4. **Elle test (M1–M20) ve kullanıcı denemesi;** katılımcılı deneme için etik kurul gereği danışmana sorulmalı.

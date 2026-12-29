@@ -39,7 +39,6 @@ zaman açılmaz. Ayrı bir sayfada modelin test sonucu, diğer modellerle ve lit
 | Benzer çalışmalarla karşılaştırma | [Literatür karşılaştırması](docs/LITERATUR_KARSILASTIRMA.md) |
 | Hedefler, hangisi karşılandı, kim ne yaptı | [Yol haritası](docs/BITIRME_YOL_HARITASI.md) |
 | Çalışan modelin raporu | [V15 raporu](modeller/v15/RAPOR.md) |
-| Sıradaki model | [V16 planı](docs/V16_PLANI.md) |
 | Arayüz ile sunucu arasındaki JSON biçimi | [API sözleşmesi](docs/API_SOZLESMESI.md) |
 | Otomatik ve elle testler | [Test senaryoları](docs/TEST_SENARYOLARI.md) |
 
@@ -354,8 +353,8 @@ FastAPI, pydantic, scikit-learn 1.6.1, joblib. Testler: Vitest, Testing Library,
 
 | Bölüm | Durum | Ne bekleniyor |
 |---|---|---|
-| Yeni çıkan oltalama | Yakalama %64,4 (hedef %85) | V16: alan adı popülerliği, marka benzerliği, platform bilgisi ([docs/V16_PLANI.md](docs/V16_PLANI.md)) |
-| Marka kısa linkleri | 5 zararsız QR'ın 3'üne "zararlı" | V16 ve marka kısa link verisi |
+| Yeni çıkan oltalama | Yakalama %64,4 (hedef %85) | Gelecek çalışma: modele alan adı popülerliği, marka benzerliği ve platform bilgisi eklemek |
+| Marka kısa linkleri | 5 zararsız QR'ın 3'üne "zararlı" | Alan adı bilgisi ve marka kısa link verisi |
 | Gerçek QR testi | 5 örnek | En az 200 zararsız gerçek QR |
 | Yeniden üretilebilirlik | Eğitim kodu ve verisi depoda yok | Öğrenci 2'den `train.py`, `data.py` ve veri tarifi |
 | Algoritma karşılaştırması | Yalnızca literatür veri setlerinde yapıldı | Kendi eğitim verimizde LR / RF / XGBoost, çapraz doğrulama, istatistiksel test |

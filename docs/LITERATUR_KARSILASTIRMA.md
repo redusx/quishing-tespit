@@ -172,9 +172,7 @@ ama neden yapmıyoruz".
 | 3 | Kendi eğitim verimizde **LR / RF / XGBoost** gruplu 5 katlı CV + McNemar | Ömer (O3) | Kıyas betiği şablon olarak kullanılabilir |
 | 4 | **V15 eğitim kodu** (`train.py`, `data.py`) ve eğitim alan adı listesi | Ömer (O1) | Yeniden üretilebilirlik; dış kümelerle çakışma denetimi |
 
-### 6.3 Asıl farkı yaratacak iş (2–4 hafta): V16
-
-Ayrıntılı plan: [V16_PLANI.md](V16_PLANI.md).
+### 6.3 Gelecek çalışma: alan adı bilgisi
 
 Zayıf noktalar (yeni oltalama, typosquatting, marka kısa linkleri) URL metninden tek başına çözülemiyor. Alan adı
 hakkında dış bilgi gerekiyor:
