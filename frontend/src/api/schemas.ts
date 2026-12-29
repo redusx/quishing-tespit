@@ -4,7 +4,7 @@ import { z } from 'zod'
  * Backend API sözleşmesi. Ayrıntılı açıklama: docs/API_SOZLESMESI.md
  *
  * Backend'den gelen her yanıt bu şemalarla doğrulanır. Model ekibi yanıt
- * yapısını değiştirirse yalnızca bu dosya ve api/mapping.ts güncellenir.
+ * yapısını değiştirirse yalnızca bu dosya ve gerekirse api/analyzer.ts içindeki toAnalysisResult güncellenir.
  */
 
 const probability = z.number().min(0).max(1)

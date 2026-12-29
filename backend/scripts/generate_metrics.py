@@ -269,7 +269,8 @@ def main() -> int:
         {"name": "Kalibrasyon (iç test ECE)", "target": "≤ 0,05", "actual": f"{float(test['ece']):.3f}".replace(".", ","),
          "met": float(test["ece"]) <= 0.05, "note": f"UCI kümesinde ECE {float(v15['uci']['ece']):.3f}".replace(".", ",")},
         {"name": "LR / RF / XGBoost karşılaştırması", "target": "aynı veri, CV, istatistiksel test",
-         "actual": "yok; yalnızca SVM adayları ve V11–V15 sürümleri karşılaştırıldı", "met": False},
+         "actual": "literatür veri setlerinde yapıldı; kendi eğitim verimizde yok", "met": False,
+         "note": "Kıyas sonuçları \"Literatürle karşılaştırma\" bölümünde"},
         {"name": "Yeniden üretilebilirlik", "target": "tek komutla aynı model",
          "actual": "eğitim kodu (train.py, data.py) ve veri pakette yok; yalnızca SHA-256 kilidi var", "met": False},
         {"name": "Kısayol denetimi (eğitim verisi)", "target": "yapısal AUC ≤ 0,70",
@@ -284,12 +285,12 @@ def main() -> int:
         "generated_at": date.today().isoformat(),
         "notes": (
             f"Kabul durumu: {len(goals)} hedeften {met} tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' "
-            "olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde "
+            "olarak işaretliyor (deployment_ready: false). Özet tablo V11–V15 sürümlerini aynı iç test kümesinde "
             f"karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği {predictor.threshold:.4f} (sabit, test sonrası "
             "değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır."
         ),
         "dataset": {
-            "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır",
+            "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır.",
             "train_size": TRAIN_SIZE,
             "test_size": int(test["n"]),
             "positive_ratio": round((t_tp + t_fn) / int(test["n"]), 6),

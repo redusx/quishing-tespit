@@ -3,6 +3,8 @@
 Arayüz (frontend) ile model sunucusu (backend) arasındaki sözleşme. Arayüz her yanıtı bu yapıya göre doğrular;
 uymayan yanıtları **göstermez** ve "beklenmeyen yanıt" hatası verir.
 
+**Son güncelleme:** 29 Aralık 2026 · Örnekler çalışan **V15** modelinin gerçek yanıtlarıdır.
+
 - Arayüzdeki karşılığı: `frontend/src/api/schemas.ts`
 - Sunucudaki karşılığı: `backend/app/schemas.py`
 - Sunucu çalışırken etkileşimli doküman: `http://127.0.0.1:8000/docs`
@@ -15,7 +17,7 @@ Bir alanı değiştirirseniz bu üç yeri birlikte güncelleyin.
 - Olasılıklar ve metrikler 0 ile 1 arasında ondalık sayıdır (yüzde değil).
 - Pozitif sınıf **zararlıdır**.
 - Sunucu, analiz ettiği URL'ye **hiçbir zaman** bağlanmaz. Tahmin yalnızca URL metninden yapılır.
-- Hata gövdesi: `{"detail": {"code": "...", "message": "..."}}`. Doğrulama hatalarında (422) FastAPI'nin standart `detail` listesi döner.
+- Hata gövdesi: `{"detail": {"code": "...", "message": "..."}}`. İstek kurallara uymuyorsa (422) bunun yerine FastAPI'nin standart `detail` listesi döner.
 
 ---
 
@@ -26,7 +28,7 @@ Bir URL için model tahmini.
 ### İstek
 
 ```json
-{ "url": "https://giris.ornekbank-dogrula.xyz/hesap?id=8f3a" }
+{ "url": "https://www.ornek.com.tr/menu?utm_source=afis&masa=12" }
 ```
 
 | Alan | Tür | Kural |
@@ -39,35 +41,42 @@ Arayüz kullanıcının girdisini önceden normalleştirir (ör. şemasız `orne
 
 ```json
 {
-  "prediction": "malicious",
-  "malicious_probability": 0.94,
-  "threshold": 0.5,
-  "model_name": "Random Forest",
-  "model_version": "1.0",
+  "prediction": "benign",
+  "malicious_probability": 0.0886,
+  "threshold": 0.9157,
+  "model_name": "V15 Doğrusal SVM (karakter TF-IDF, kalibre)",
+  "model_version": "15.0",
   "features": {
-    "url_length": 42,
-    "domain_length": 11,
-    "has_ip_address": false,
-    "has_https": true,
-    "special_character_count": 3
+    "kanonik_sunucu": "ornek.com.tr",
+    "kanonik_yol": "/menu",
+    "kanonik_sorgu": "masa=12"
   },
-  "top_features": [
-    { "name": "url_length", "importance": 0.32 },
-    { "name": "special_character_count", "importance": 0.21 }
-  ],
-  "explanation_type": "local"
+  "top_features": null,
+  "explanation_type": null
 }
 ```
 
+(Sayılar burada dört basamağa yuvarlandı.) `www.` ve `utm_source` modele gitmediği için `features` içinde de yoktur.
+
+**Kararın anlamı (V15):**
+
+| `prediction` | Koşul | Arayüzde |
+|---|---|---|
+| `"malicious"` | puan ≥ 0,9157 | Zararlı olabilir |
+| `"uncertain"` | 0,66 ≤ puan < 0,9157 **veya** adreste ters bölü (`\`) var ve puan daha düşük | Şüpheli |
+| `"benign"` | puan < 0,66 | Normal görünüyor (güvenlik garantisi değildir) |
+
+Kararı arayüz hesaplamaz, sunucudan geleni gösterir. 0,66 sınırı yanıtta ayrıca dönmez; `backend/models/model_meta.json` içindedir.
+
 | Alan | Tür | Zorunlu | Açıklama |
 |---|---|---|---|
-| `prediction` | `"malicious"` \| `"benign"` \| `"uncertain"` | Evet | Modelin kararı |
-| `malicious_probability` | number (0–1) | Evet | Zararlı sınıf olasılığı |
-| `threshold` | number (0–1) \| null | Hayır | Karar eşiği. Verilirse arayüzde ölçer üzerinde çizgiyle gösterilir. |
+| `prediction` | `"malicious"` \| `"benign"` \| `"uncertain"` | Evet | Modelin kararı (yukarıdaki tablo) |
+| `malicious_probability` | number (0–1) | Evet | Zararlı sınıf için risk puanı. İç testte kalibredir; yeni kaynaklarda sapar, gerçek hayattaki olasılık gibi okunmamalı. |
+| `threshold` | number (0–1) \| null | Hayır | "Zararlı" eşiği. Verilirse arayüzde ölçer üzerinde çizgiyle gösterilir. |
 | `model_name` | string | Evet | Arayüzde gösterilen model adı |
 | `model_version` | string | Evet | Model sürümü |
-| `features` | `{ad: sayı \| bool \| string \| null}` | Hayır (varsayılan `{}`) | Modelin bu URL için kullandığı özellik değerleri |
-| `top_features` | `[{name, importance}]` \| null | Hayır | Açıklama. Verilmezse arayüz "Model bu tahmin için bir açıklama döndürmedi" yazar; açıklama uydurmaz. |
+| `features` | `{ad: sayı \| bool \| string \| null}` | Hayır (varsayılan `{}`) | Modelin bu URL için gördüğü girdi. V15'te sadeleştirilmiş adresin parçaları (`kanonik_sunucu`, `kanonik_yol`, `kanonik_sorgu`) ve varsa `uyari` metni; sayısal özellikli modellerde özellik değerleri |
+| `top_features` | `[{name, importance}]` \| null | Hayır | Açıklama. V15 döndürmez (`null`). Verilmezse arayüz "Model bu tahmin için bir açıklama döndürmedi" yazar; açıklama uydurmaz. |
 | `explanation_type` | `"local"` \| `"global"` \| null | Hayır | `local`: bu tahmine özgü (ör. SHAP; işaretli olabilir, + zararlıya iter). `global`: modelin genel özellik önemi; arayüz bunun bu bağlantıya özgü olmadığını belirtir. |
 
 Özellik adlarının Türkçe karşılıkları `frontend/src/lib/featureLabels.ts` dosyasındadır. Listede olmayan adlar olduğu gibi gösterilir.
@@ -76,9 +85,10 @@ Arayüz kullanıcının girdisini önceden normalleştirir (ör. şemasız `orne
 
 | Durum | `detail.code` | Ne zaman | Arayüzün gösterdiği |
 |---|---|---|---|
-| 422 | — | URL geçersiz | "Sunucu bu bağlantıyı kabul etmedi" |
-| 503 | `model_not_available` | `models/` klasöründe model yok veya yüklenemedi | "Model henüz yüklenmedi" + nedeni |
-| 500 | `feature_mismatch` | Özellik çıkarıcı, modelin beklediği özellikleri üretmedi | "Sunucuda bir hata oluştu" + eksik özellikler |
+| 422 | — | URL genel kurallara uymuyor | "Sunucu bu bağlantıyı kabul etmedi" |
+| 422 | `invalid_url` | URL genel kurallardan geçti ama V15'in ayrıştırıcısı kabul etmedi | "Sunucu bu bağlantıyı kabul etmedi" |
+| 503 | `model_not_available` | `models/` klasöründe model yok, SHA-256 özeti tutmuyor veya dosya açılamadı | "Model henüz yüklenmedi" + nedeni |
+| 500 | `feature_mismatch` | Özellik çıkarıcı, modelin beklediği özellikleri üretmedi (V15'te oluşmaz) | "Sunucuda bir hata oluştu" + eksik özellikler |
 | 500 | `prediction_failed` | Model tahmin sırasında hata verdi | "Sunucuda bir hata oluştu" |
 
 Arayüz ayrıca şunları ayrı ayrı ele alır: sunucuya hiç bağlanılamaması, zaman aşımı (`VITE_API_TIMEOUT_MS`), JSON olmayan yanıt ve sözleşmeye uymayan yanıt.
@@ -91,14 +101,15 @@ Arayüz ayrıca şunları ayrı ayrı ele alır: sunucuya hiç bağlanılamamas�
 {
   "status": "ok",
   "model_loaded": true,
-  "model_name": "Random Forest",
-  "model_version": "1.0",
+  "model_name": "V15 Doğrusal SVM (karakter TF-IDF, kalibre)",
+  "model_version": "15.0",
   "model_error": null,
   "metrics_available": true
 }
 ```
 
-Arayüz bu yanıtı üst çubuktaki durum etiketinde kullanır ("Random Forest v1.0 hazır", "API bağlı, model yüklenmedi", "Model API'sine ulaşılamıyor").
+Arayüz bu yanıtı üst çubuktaki durum etiketinde kullanır ("V15 Doğrusal SVM (karakter TF-IDF, kalibre) v15.0 hazır", "API bağlı, model yüklenmedi", "Model API'sine ulaşılamıyor"). Model yüklenemediyse
+`model_loaded` `false` olur, `model_name` ve `model_version` `null` döner, nedeni `model_error` içinde yazar.
 
 ---
 
@@ -106,37 +117,66 @@ Arayüz bu yanıtı üst çubuktaki durum etiketinde kullanır ("Random Forest v
 
 Deney sonuçları. Sunucu `backend/metrics/experiment_results.json` dosyasını döndürür; dosya yoksa **404** (`metrics_not_available`), bozuksa **500** (`metrics_invalid`).
 
-Aynı biçimdeki bir dosya, arayüzdeki "Sonuç dosyası yükle (JSON)" düğmesiyle de açılabilir.
+Aynı biçimdeki bir dosya, arayüzdeki "Sonuç dosyası yükle (JSON)" düğmesiyle de açılabilir. Dosya elle yazılmaz:
+`backend/scripts/generate_metrics.py` teslim paketindeki sonuçlardan ve çalışan modelden üretir.
+
+Kısaltılmış örnek (listelerde yalnızca ilk kayıt):
 
 ```json
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "is_demo": false,
-  "title": "Deney 1: alan adına göre gruplanmış 5 katlı çapraz doğrulama",
-  "generated_at": "2026-12-10",
-  "notes": "Hiperparametreler Optuna ile 50 denemede seçildi.",
+  "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
+  "generated_at": "2026-12-29",
+  "notes": "Kabul durumu: 12 hedeften 4 tanesi karşılandı. ...",
   "dataset": {
-    "description": "PhishTank, OpenPhish ve USOM'dan zararlı; Tranco iç sayfalarından normal URL'ler",
-    "train_size": 8000,
-    "test_size": 2000,
-    "positive_ratio": 0.3,
-    "split_strategy": "Alan adına göre gruplanmış bölme"
+    "description": "PhreshPhish + Phish360; ...",
+    "train_size": 13901,
+    "test_size": 3603,
+    "positive_ratio": 0.526228,
+    "split_strategy": "Kayıtlı alan adı düzeyinde gruplu bölme (yerel PSL)"
   },
   "models": [
     {
-      "id": "random_forest",
-      "name": "Random Forest",
+      "id": "v15",
+      "name": "V15 (çalışan model)",
       "metrics": {
-        "accuracy": 0.966,
-        "precision": 0.9508,
-        "recall": 0.935,
-        "f1": 0.9429,
-        "false_positive_rate": 0.0207,
-        "roc_auc": 0.9811
+        "accuracy": 0.835415,
+        "precision": 0.981523,
+        "recall": 0.700422,
+        "f1": 0.817482,
+        "false_positive_rate": 0.014646,
+        "roc_auc": 0.973896
       },
-      "confusion_matrix": { "tn": 1371, "fp": 29, "fn": 39, "tp": 561 },
-      "roc_curve": [{ "fpr": 0.0, "tpr": 0.0 }, { "fpr": 0.05, "tpr": 0.91 }, { "fpr": 1.0, "tpr": 1.0 }],
-      "feature_importance": [{ "name": "url_length", "importance": 0.183 }]
+      "confusion_matrix": { "tn": 1682, "fp": 25, "fn": 568, "tp": 1328 },
+      "feature_importance": [{ "name": "\"^aa-aa-\" → zararlı", "importance": 1.6468 }]
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "temporal_2026", "name": "Zaman testi: Hyphen 2026", "n": 995,
+      "tp": 545, "fn": 301, "tn": 142, "fp": 7,
+      "recall": 0.644208, "false_positive_rate": 0.04698, "roc_auc": 0.950688, "brier": 0.08423, "ece": 0.110912
+    }
+  ],
+  "real_qr_tests": [
+    {
+      "source": "Voultage garanti belgesi", "url": "https://garanti.voultage.com",
+      "expected": "normal", "score": 0.867943, "prediction": "uncertain", "correct": true
+    }
+  ],
+  "goals": [
+    { "name": "İç test yanlış alarm (FPR)", "target": "≤ %2,0", "actual": "%1,5", "met": true }
+  ],
+  "benchmarks": [
+    {
+      "id": "trad_chehab", "name": "Trad & Chehab quishing veri seti", "protocol": "Makalelerle aynı: ...",
+      "rows": [
+        {
+          "model": "LightGBM (QR pikselleri)", "source": "Trad & Chehab 2025", "ours": false,
+          "accuracy": 0.8293, "f1": 0.8214, "roc_auc": 0.9106, "link": "https://arxiv.org/abs/2505.03451"
+        }
+      ]
     }
   ]
 }
@@ -147,12 +187,16 @@ Aynı biçimdeki bir dosya, arayüzdeki "Sonuç dosyası yükle (JSON)" düğmes
 | `is_demo` | Evet | `true` ise arayüz sayfanın üstünde "Sentetik demo verisi" uyarısı gösterir. Gerçek sonuçlarda `false` olmalı. |
 | `models[].metrics.*` | Evet (`roc_auc` hariç) | 0–1 arası. `false_positive_rate = fp / (fp + tn)` |
 | `models[].confusion_matrix` | Hayır | `tn`, `fp`, `fn`, `tp` tam sayıları. Satır/sütun karışıklığını önlemek için bilinçli olarak dizi değil nesne. |
-| `models[].roc_curve` | Hayır | `fpr` artan sırada noktalar; `sklearn.metrics.roc_curve` çıktısından üretilebilir. |
-| `models[].feature_importance` | Hayır | En önemli özellikler; arayüz en fazla 10 tanesini gösterir. |
+| `models[].roc_curve` | Hayır | `fpr` artan sırada noktalar; `sklearn.metrics.roc_curve` çıktısından üretilebilir. V15 raporunda yoktur; arayüz yalnızca verilmişse çizer. |
+| `models[].feature_importance` | Hayır | En önemli özellikler; arayüz en fazla 10 tanesini gösterir. V15'te en ağır karakter parçaları. |
+| `evaluations` | Hayır | Çalışan modelin farklı test kümelerindeki sonucu. `roc_auc`, `brier`, `ece` boş olabilir. |
+| `real_qr_tests` | Hayır | Telefonla okutulmuş QR'ların sonucu. `expected`: `"normal"` veya `"zararlı"`. Zararsız bir QR'a "şüpheli" denmesi `correct: true` sayılır; yanlış alarm yalnızca "zararlı" kararıdır. |
+| `goals` | Hayır | Kabul ölçütleri. `met`: `true`, `false` veya ölçülemediyse `null`. Tanımları: `docs/BITIRME_YOL_HARITASI.md` §8. |
+| `benchmarks` | Hayır | Literatürle aynı veri setinde kıyas. `ours: false` satırları yayımlanmış çalışmalardan alınmıştır, `accuracy_std` ve `note` isteğe bağlıdır. |
 
-Model sırası grafik renklerini belirler (1. model mavi, 2. turuncu, 3. yeşil). Modellerin sırasını deneyler arasında sabit tutun.
+Model sırası grafik renklerini belirler (1. model mavi, 2. turuncu, 3. yeşil, sonrakiler gri tonları). Modellerin sırasını deneyler arasında sabit tutun.
 
-### Python'dan bu dosyayı üretmek
+### Başka bir model için `models[]` kaydı üretmek
 
 ```python
 import json
@@ -188,13 +232,16 @@ def model_report(model_id, name, y_true, y_prob, threshold=0.5, importances=None
 
 | Dosya | Açıklama |
 |---|---|
-| `model.joblib` | `predict_proba()` olan model veya sklearn `Pipeline` |
-| `model_meta.json` | Ad, sürüm, özellik listesi, eşik (ayrıntılar `backend/models/README.md`) |
+| `model.joblib` | V15 türünde paket; ya da `predict_proba()` olan model veya sklearn `Pipeline` |
+| `lock.json` | `model.joblib` SHA-256 özeti ve eşik (V15 türü paketlerde zorunlu) |
+| `model_meta.json` | Ad, sürüm ve karar sınırları; genel modellerde ayrıca özellik listesi (ayrıntılar `backend/models/README.md`) |
 
-Ve `.env` içinde özellik çıkarım fonksiyonunun yolu:
+V15 kendi URL işleme adımlarını taşıdığı için başka ayar istemez. Sayısal özellik kullanan **başka bir** model konursa `.env`
+içinde özellik çıkarım fonksiyonunun yolu da verilir:
 
 ```
 QUISHING_FEATURE_EXTRACTOR=quishing_core.features:ozellik_cikar
 ```
 
 Bu fonksiyon `str -> dict` olmalı, **ağ isteği yapmamalı** ve modeli eğitirken kullanılan fonksiyonla aynı olmalıdır.
+(`quishing_core` örnek bir addır; depoda böyle bir paket yoktur.)

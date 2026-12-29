@@ -9,7 +9,7 @@ src/url/         url_ayristir()
 src/veri/        toplama.py
 rapor/           literatur_tablosu.csv
 tests/           pytest testleri
-.github/workflows/gunluk_toplama.yml   her gün 08:00 (TR) otomatik toplama
+.github/workflows/gunluk_toplama.yml   her gün 08:00 (TR) toplama; yalnızca bu klasör ayrı bir deponun köküyse çalışır
 ```
 
 ## Veri formatı (ekiple sabitlenecek)
@@ -19,7 +19,8 @@ tests/           pytest testleri
 |---|---|
 | etiket | 1 = zararlı, 0 = normal |
 | kaynak | openphish, usom, urlhaus, tranco_ic_sayfa ... |
-| ilk_gorulme | Kaynak tarafından sağlanıyorsa YYYY-MM-DD; bilinmiyorsa boş bırakılır |\n| toplanma_tarihi | Betiğin URL kaydını aldığı gün (YYYY-MM-DD) |
+| ilk_gorulme | Kaynak tarafından sağlanıyorsa YYYY-MM-DD; bilinmiyorsa boş bırakılır |
+| toplanma_tarihi | Betiğin URL kaydını aldığı gün (YYYY-MM-DD) |
 | kayitli_alan_adi | train/test bölmesi bu sütuna göre yapılır (aynı alan adı iki tarafa düşmemeli) |
 | saldiri_turu | oltalama, usom_karisik (elle ayrılacak), zararli_yazilim (ayrı tutulur) |
 

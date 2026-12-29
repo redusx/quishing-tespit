@@ -15,14 +15,15 @@ Bu belge dört soruyu cevaplar:
 ## 1. Kısa cevap
 
 - **Aynı veri setinde, aynı bölme düzeninde literatürü geçiyoruz.** Herkese açık bir quishing kıyas verisinde
-  (Trad & Chehab, 9.987 QR) en iyi yayımlanmış sonuç **%82,9 doğruluk / AUC 0,913**. Bizim yöntemimiz **%96,8 / 0,989**.
-  Hiç görmediği aynı alan adları testte olmasın diye daha zor bölündüğünde bile %95,2.
+  (Trad & Chehab, 9.987 QR) en iyi yayımlanmış sonuç **%82,9 doğruluk / AUC 0,911** (özellik seçimiyle 0,913). Bizim yöntemimiz **%96,8 / 0,989**.
+  Aynı site hem eğitimde hem testte olmasın diye veri daha zor bölündüğünde bile %95,2.
 - **"%99" bildiren çalışmalara da ulaşabiliyoruz, ama bu bir kısayol.** PhiUSIIL tabanlı kümede MDPI'nin CNN'i %99,18
   bildiriyor. Aynı kümede ham URL ile eğittiğimiz model %99,47 veriyor. Ancak bu kümede normal URL'lerin %100'ü
   `https://www.` ile başlıyor; model oltalamayı değil şemayı öğreniyor. V8'in gerçek QR'larda %80 yanlış alarm vermesinin
   nedeni tam olarak buydu. V15 şemayı ve `www`'yi bilerek atıyor; bu yüzden aynı kümede %87 alıyor.
 - **Çalışan modelin kendi iç testi (%83,5 doğruluk) görüntü tabanlı quishing makaleleriyle aynı aralıkta (%81–90,5).**
-  URL metni kullanan makalelerin (%95–99) altında; ama o makalelerin hiçbiri bizim kadar zor bir bölme kullanmıyor.
+  URL metni kullanan makalelerin (%95–99) altında; ama o makalelerin çoğu alan adına ya da zamana göre bölme yapmıyor.
+  Veri setleri farklı olduğu için bu kıyas kabacadır; asıl kıyas aynı veride yapılan §3'tekidir.
 - **Asıl eksiğimiz doğruluk değil, literatürün çoğunun hiç ölçmediği testler:** kara listelerde olmayan yeni oltalama
   bağlantılarında yakalama %64–66; marka kısa linklerinde yanlış alarm.
 
@@ -44,7 +45,7 @@ Ayrıntılı tablo: `quishing-projesi/quishing-projesi/rapor/literatur_tablosu.c
 | QRïS 2025 | 400.000 sentetik QR, 24 yapısal özellik | — | XGBoost doğruluk **%83,2** ¹ |
 | QRNet 2026 | CIC-Trap4Phish ~1 milyon QR | katmanlı rastgele | doğruluk **0,875–0,905**, AUC 0,944–0,968 ² |
 | CIC-Trap4Phish 2026 | ~1 milyon QR | belirtilmemiş | CNN F1 **0,883** ² |
-| MDPI Electronics 2026 | PhiUSIIL'den üretilmiş 9.784 QR | rastgele %80/%20 | CNN doğruluk **0,992** (test alan adlarının %22,7'si eğitimde) |
+| MDPI Electronics 2026 | PhiUSIIL'den üretilmiş 9.784 QR | rastgele %80/%20 | XGBoost doğruluk **0,994**, CNN **0,992** (test alan adlarının %22,7'si eğitimde) |
 
 ### 2.2 URL metninden karar veren çalışmalar (bizim yaklaşımımız)
 
@@ -126,7 +127,7 @@ Yalnızca "`https` değilse oltalama" kuralı tek başına %75,3 doğruluk veriy
 çıkıyor, görmeyen %87'de kalıyor. Aradaki ~12 puan oltalamayı tanımaktan değil, verinin toplanma biçiminden geliyor.
 
 Gerçek QR'larda bu kısayol ters çalışır. Marka QR'larının çoğu `www`'siz kısa linkler. V8 bu kısayolu öğrendiği için
-sizin 5 gerçek QR'ınızdan 4'ünü zararlı saydı. V15 bunu düzeltti: `google.com` ile `www.google.com` aynı skoru alıyor.
+kendi çektiğimiz 5 gerçek QR'ın 4'ünü zararlı saydı. V15 bunu düzeltti: `google.com` ile `www.google.com` aynı skoru alıyor.
 
 **Sunum cümlesi:** *"Literatürdeki %99 sonuçlarını biz de üretebiliyoruz. Ama bu sonuçlar URL şeması gibi kısayollara
 dayanıyor ve gerçek QR'larda yanlış alarma dönüşüyor. Bu yüzden çalışan modelde bu bilgileri bilerek kullanmıyoruz ve
@@ -193,7 +194,7 @@ Trad & Chehab ve PhiUSIIL eğitime alınacaksa yalnızca eğitim bölümleri al�
 ### 6.4 Gerçek QR korpusu (paralel, sürekli)
 
 M5 görevi değişmedi: ≥ 200 zararsız QR. Bu, "gerçek dünyada yanlış alarm oranı" iddiası için tek dayanak.
-Hiçbir yayımlanmış çalışmada yok; bizde olursa projenin en güçlü katkısı olur.
+İncelediğimiz çalışmaların hiçbirinde yok; bizde olursa projenin en güçlü katkısı olur.
 
 ---
 

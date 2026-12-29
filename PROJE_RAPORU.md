@@ -43,7 +43,7 @@ quishing-prototype/
 ├── docs/
 │   ├── LITERATUR_KARSILASTIRMA.md # Literatür ve aynı veride kıyas
 │   ├── V16_PLANI.md              # Sonraki model
-│   ├── BITIRME_YOL_HARITASI.md   # 8 Aralık tarihli hedef–durum analizi (V8 dönemi)
+│   ├── BITIRME_YOL_HARITASI.md   # Kabul ölçütleri, hedef–durum karşılaştırması, görev durumu
 │   ├── API_SOZLESMESI.md         # Arayüz–sunucu JSON sözleşmesi
 │   └── TEST_SENARYOLARI.md       # 10 otomatik senaryo, 20 maddelik elle test listesi
 ├── backend/                      # FastAPI model sunucusu
@@ -96,7 +96,8 @@ flowchart LR
 ### 3.2 Katman Katman Teknik İnceleme
 
 #### A. Veri Toplama ve Hazırlama Hattı (`quishing-projesi/quishing-projesi`)
-- **Günlük Otomatik Toplama:** `.github/workflows/gunluk_toplama.yml` her gün Türkiye saatiyle 08:00'de (`0 5 * * *` UTC) `src/veri/toplama.py` betiğini çalıştıracak şekilde yapılandırılmıştır. OpenPhish, USOM ve URLhaus listelerini **listelenen URL'lere asla istek atmadan** indirir ve `data/raw/master.csv` (478.084 kayıt) dosyasında toplar.
+- **Tehdit Listesi Toplama:** `src/veri/toplama.py` OpenPhish, USOM ve URLhaus listelerini **listelenen URL'lere asla istek atmadan** indirir ve `data/raw/master.csv` dosyasında toplar. Depodaki dosya tek bir günün (4 Kasım 2026) görüntüsüdür: 478.084 kayıt (477.784 USOM, 300 OpenPhish).
+- **Günlük otomasyon henüz çalışmıyor:** `gunluk_toplama.yml` iş akışı her gün 08:00 için yazıldı, ancak alt klasörde durduğu için GitHub onu çalıştırmaz. Çalışması için depo kökündeki `.github/workflows/` altına taşınıp yolları güncellenmelidir.
 - **İlk Ana Veri Seti (V2 dönemi; V15'in eğitiminde kullanılmadı, bkz. §4.2):**
   - Kaynak 1: **LegitPhish** (Potpelwar ve diğerleri, 2025; orijinal 101.219 kayıt) → tekrar, eksik etiket ve geçersiz URL temizliği sonrası **100.861 kayıt** (37.380 Normal, 63.481 Oltalama; kaynak etiketleri `0=Phishing, 1=Legitimate` iken projede `0=Normal, 1=Oltalama` olarak çevrilmiştir).
   - Kaynak 2: **OpenPhish** → **300 oltalama kaydı** (etiket = 1).
@@ -221,7 +222,7 @@ başlar. Şema ve `www` verildiğinde yöntemimiz de %99,5, verilmediğinde %87,
 
 | Sorumlu | Tamamlanan | Kalan |
 |---|---|---|
-| **Öğrenci 1 – veri** | Günlük tehdit listesi toplama, 101.161 kayıtlık temiz set, sızıntısız bölme, EDA, veri kartı, QR/URL ayrıştırma, USOM ve Türkiye denetimleri | En az 200 zararsız gerçek QR; marka, kısa link ve platform listeleri; tam sayfa adresli normal veri |
+| **Öğrenci 1 – veri** | Tehdit listesi toplama betiği ve 4 Kasım görüntüsü, 101.161 kayıtlık temiz set, sızıntısız bölme, EDA, veri kartı, QR/URL ayrıştırma, USOM ve Türkiye denetimleri | En az 200 zararsız gerçek QR; marka, kısa link ve platform listeleri; tam sayfa adresli normal veri; günlük toplamanın devreye alınması |
 | **Öğrenci 2 – model** | V15 modeli ve önceki sürümler, eşik ve kalibrasyon, V15 model raporu | Eğitim kodunun ve veri tarifinin depoya konması; kendi verimizde LR / RF / XGBoost kıyası; hata analizi; V16 |
 | **Öğrenci 3 – web ve entegrasyon** | Arayüz, sunucu, V15 entegrasyonu, üç bantlı karar, performans sayfası, otomatik testler, literatür kıyas deneyleri | Otomatik kabul kapısı; elle test listesi; kullanıcı denemesi; karar açıklaması; V16 entegrasyonu |
 | **Ortak** | Literatür incelemesi, teknik belgeler | Final rapor, sunum, poster, TÜBİTAK 2209-A metni |

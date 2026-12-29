@@ -2,10 +2,10 @@
   "schema_version": "1.1",
   "is_demo": false,
   "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
-  "generated_at": "2026-12-28",
-  "notes": "Kabul durumu: 12 hedeften 4 tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' olarak işaretliyor (deployment_ready: false). Üstteki tablo V11–V15 sürümlerini aynı iç test kümesinde karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği 0.9157 (sabit, test sonrası değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır.",
+  "generated_at": "2026-12-29",
+  "notes": "Kabul durumu: 12 hedeften 4 tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' olarak işaretliyor (deployment_ready: false). Özet tablo V11–V15 sürümlerini aynı iç test kümesinde karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği 0.9157 (sabit, test sonrası değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır.",
   "dataset": {
-    "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır",
+    "description": "PhreshPhish + Phish360; eğitimde 13.901, kalibrasyonda 3.162, seçimde 2.348 satır.",
     "train_size": 13901,
     "test_size": 3603,
     "positive_ratio": 0.526228,
@@ -340,8 +340,9 @@
     {
       "name": "LR / RF / XGBoost karşılaştırması",
       "target": "aynı veri, CV, istatistiksel test",
-      "actual": "yok; yalnızca SVM adayları ve V11–V15 sürümleri karşılaştırıldı",
-      "met": false
+      "actual": "literatür veri setlerinde yapıldı; kendi eğitim verimizde yok",
+      "met": false,
+      "note": "Kıyas sonuçları \"Literatürle karşılaştırma\" bölümünde"
     },
     {
       "name": "Yeniden üretilebilirlik",

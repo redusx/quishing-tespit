@@ -26,7 +26,8 @@
 ## Manuel test senaryoları
 
 Sunum öncesinde veya kullanıcı denemelerinden önce elle kontrol edin. Test QR'larını oluşturmak için herhangi bir QR üreteci
-kullanabilirsiniz; **gerçek zararlı bağlantılar kullanmayın**, aşağıdaki gibi uydurma adresler yeterlidir.
+kullanabilirsiniz; **gerçek zararlı bağlantılar kullanmayın**, aşağıdaki gibi uydurma adresler yeterlidir. M1 ve M2 hem demo
+modunda hem çalışan V15 modeliyle aynı sonucu verir; mod belirtilen satırları o modda deneyin.
 
 | # | Adımlar | Beklenen sonuç | Sonuç |
 |---|---|---|---|
@@ -41,7 +42,7 @@ kullanabilirsiniz; **gerçek zararlı bağlantılar kullanmayın**, aşağıdaki
 | M9 | İki farklı QR içeren tek bir görsel yükleyin | "Görselde 2 QR kod bulundu" listesi; her biri ayrı analiz edilebilir | ☐ |
 | M10 | 6 MB'lık bir PNG veya bir GIF yükleyin | "Bu dosya yüklenemez" ve nedeni | ☐ |
 | M11 | URL kutusuna `javascript:alert(1)` yazıp "Analiz et"e basın | Form altında kırmızı hata; istek gönderilmez | ☐ |
-| M12 | URL kutusuna `bit.ly/abc` yazın (demo modu) | Kehribar "Belirsiz" sonucu | ☐ |
+| M12 | URL kutusuna `bit.ly/abc` yazın (demo modu) | Kehribar "Şüpheli" sonucu (API modunda V15 bu adrese "Zararlı olabilir" der) | ☐ |
 | M13 | API modunda backend kapalıyken analiz yapın | Üst çubukta "Model API'sine ulaşılamıyor"; analizde "Model sunucusuna ulaşılamadı" ve "Tekrar dene" | ☐ |
 | M14 | API modunda `models/` klasörü boşken analiz yapın | "Model henüz yüklenmedi" ve gerekli dosyalar | ☐ |
 | M15 | Demo modunda her ekrana bakın | Üstte taramalı "Demo modu" şeridi; her sonuçta "Demo sonucu" etiketi; Model performansı sayfasında "Sentetik demo verisi" uyarısı | ☐ |
