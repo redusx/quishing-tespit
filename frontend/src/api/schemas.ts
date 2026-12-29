@@ -110,6 +110,8 @@ export const benchmarkRowSchema = z.object({
   model: z.string(),
   source: z.string(),
   ours: z.boolean(),
+  /** Performans sayfasındaki yeri; boş satırlar sayfada gösterilmez */
+  group: z.enum(['ours', 'ml_baseline', 'literature']).nullish(),
   accuracy: probability.nullish(),
   accuracy_std: z.number().nullish(),
   f1: probability.nullish(),
@@ -168,6 +170,7 @@ export type EvaluationSet = z.infer<typeof evaluationSetSchema>
 export type RealQrTest = z.infer<typeof realQrTestSchema>
 export type Goal = z.infer<typeof goalSchema>
 export type Benchmark = z.infer<typeof benchmarkSchema>
+export type BenchmarkRow = z.infer<typeof benchmarkRowSchema>
 
 export function describeIssues(error: z.ZodError): string {
   return error.issues

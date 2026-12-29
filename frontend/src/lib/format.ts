@@ -1,10 +1,16 @@
 const percentFormatter = new Intl.NumberFormat('tr-TR', { style: 'percent', maximumFractionDigits: 1 })
+const fixedPercentFormatter = new Intl.NumberFormat('tr-TR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })
 const numberFormatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 3 })
 const integerFormatter = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 })
 const dateFormatter = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' })
 
 export function formatPercent(value: number): string {
   return percentFormatter.format(value)
+}
+
+/** Yan yana okunan yüzdeler: ondalık her zaman yazılır (%90,0) */
+export function formatPercentFixed(value: number): string {
+  return fixedPercentFormatter.format(value)
 }
 
 /** 0–1 arası metrik değeri, tabloda üç ondalıkla */

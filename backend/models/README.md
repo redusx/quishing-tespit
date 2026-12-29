@@ -19,13 +19,14 @@ ayrıca bir şey indirmek gerekmez.
 ```json
 {
   "model_type": "v15_bundle",
-  "model_name": "V15 Doğrusal SVM (karakter TF-IDF, kalibre)",
-  "model_version": "15.0",
+  "model_name": "KareKalkan",
+  "model_version": "1.0",
   "positive_label": 1,
   "uncertain_lower": 0.66
 }
 ```
 
+- `model_name`: Arayüzde ve sunumda görünen ad. KareKalkan 1.0, `modeller/v15/` paketidir.
 - `model_type`: `"v15_bundle"` ise dosya `app/v15_predictor.py` ile yüklenir. Bu alan yoksa aşağıdaki genel yükleyici kullanılır.
 - `uncertain_lower`: Şüpheli bandının alt sınırı. 0 ile eşik arasında olmalıdır; yazılmazsa yalnızca iki karar üretilir.
 - Zararlı eşiği (0,9157) burada değil, `model.joblib` ve `lock.json` içindedir.

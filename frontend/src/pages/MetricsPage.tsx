@@ -1,17 +1,14 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { fetchMetrics } from '../api/apiAnalyzer'
 import { ApiError } from '../api/types'
 import type { AppConfig } from '../config'
 import { ConfusionMatrix } from '../charts/ConfusionMatrix'
-import { FeatureImportanceChart, GroupedMetricsChart, RocChart, SingleMetricChart } from '../charts/MetricsCharts'
-import { MetricsTable } from '../charts/MetricsTable'
-import { BenchmarkTable } from '../charts/BenchmarkTable'
-import { EvaluationsTable, GoalsTable, RealQrTable } from '../charts/ReportExtras'
-import { METRIC_LABELS, seriesColor } from '../charts/chartTheme'
+import { METRIC_LABELS } from '../charts/chartTheme'
+import { comparisonsOf, ModelComparison } from '../charts/ModelComparison'
+import { ModelSummary } from '../charts/ModelSummary'
 import { Spinner } from '../components/icons'
 import { buttonQuiet, buttonSecondary } from '../components/ui'
-import { featureLabel } from '../lib/featureLabels'
-import { formatInteger, formatMetric, formatPercent } from '../lib/format'
+import { formatMetric } from '../lib/format'
 import { checkConsistency } from '../metrics/consistency'
 import { loadBundledDemoMetrics, loadMetricsFile, MetricsFileError, type LoadedMetrics } from '../metrics/metricsSource'
 
@@ -21,11 +18,8 @@ type State =
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
 
-const ORIGIN_TEXT = {
-  'bundled-demo': 'Uygulamayla gelen örnek dosya',
-  api: 'Backend (GET /api/metrics)',
-  file: 'Yüklenen dosya',
-} as const
+const SECTION_TITLE = 'text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-ink'
+const SECTION_TEXT = 'mt-3 max-w-[70ch] text-lg leading-relaxed text-ink-2'
 
 export function MetricsPage({ config }: { config: AppConfig }) {
   const [state, setState] = useState<State>({ kind: 'loading' })
@@ -60,12 +54,12 @@ export function MetricsPage({ config }: { config: AppConfig }) {
     }
   }
 
-  const sourceControls = (
+  // Sunucudan gerçek sonuç geldiyse dosya yükleme ve örnek veri düğmelerine gerek yok.
+  const sourceControls = state.kind === 'loading' || (state.kind === 'ready' && state.data.origin === 'api') ? null : (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <button type="button" className={buttonSecondary} onClick={() => fileInput.current?.click()}>
         Sonuç dosyası yükle (JSON)
       </button>
-      {/* Backend'den gerçek sonuç geldiyse sentetik demo verisine geçiş sunulmaz. */}
       {state.kind !== 'ready' || state.data.origin === 'file' ? (
         <button type="button" className={buttonQuiet} onClick={() => setState({ kind: 'ready', data: loadBundledDemoMetrics() })}>
           Örnek demo verisini göster
@@ -93,9 +87,8 @@ export function MetricsPage({ config }: { config: AppConfig }) {
       <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="text-[2rem] font-bold leading-[1.08] tracking-[-0.025em] text-ink sm:text-display">Model performansı</h1>
-          <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-2">
-            Backend'de çalışan modelin test sonuçları. Pozitif sınıf zararlı bağlantılardır; veri kümesi ve
-            değerlendirme ayrıntıları aşağıdaki notlarda yer alır.
+          <p className="mt-4 max-w-[60ch] text-xl leading-relaxed text-ink-2">
+            Sitede çalışan modelin test sonuçları ve diğer modellerle karşılaştırması.
           </p>
         </div>
         {sourceControls}
@@ -134,46 +127,38 @@ function Notice({ title, body }: { title: string; body: string }) {
 function MetricsReportView({ data }: { data: LoadedMetrics }) {
   const { report } = data
   const issues = useMemo(() => checkConsistency(report), [report])
-  const [selectedId, setSelectedId] = useState(report.models[0].id)
-  const selectorId = useId()
-  const selectedIndex = Math.max(0, report.models.findIndex((m) => m.id === selectedId))
-  const selected = report.models[selectedIndex]
+  const comparisons = useMemo(() => comparisonsOf(report), [report])
+  const model = report.models[0]
+  const benchmark = report.benchmarks?.[0]
 
-  useEffect(() => setSelectedId(report.models[0].id), [report])
-
-  const dataset = report.dataset
   return (
-    <div className="space-y-12" data-testid="metrics-report" data-demo={report.is_demo}>
+    <div className="space-y-16" data-testid="metrics-report" data-demo={report.is_demo}>
       {report.is_demo ? (
         <div role="note" className="demo-hatch rounded-[6px] border border-caution-line px-5 py-4" data-testid="demo-metrics-banner">
-          <p className="font-semibold text-caution">Sentetik demo verisi</p>
-          <p className="mt-1 max-w-[75ch] text-[15px] leading-relaxed text-ink">
+          <p className="text-lg font-semibold text-caution">Sentetik demo verisi</p>
+          <p className="mt-1 max-w-[75ch] text-[17px] leading-relaxed text-ink">
             Bu sayılar arayüzü göstermek için uydurulmuştur ve gerçek bir deneyden elde edilmemiştir. Raporda veya sunumda
-            gerçek sonuç olarak kullanmayın. Gerçek sonuçlar hazır olduğunda aynı biçimdeki JSON dosyasını yükleyin.
+            gerçek sonuç olarak kullanmayın.
           </p>
         </div>
       ) : null}
 
-      <section aria-label="Veri kaynağı ve test kümesi">
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-y border-rule py-5 text-sm sm:grid-cols-3 lg:grid-cols-6">
-          <Fact label="Kaynak" value={data.origin === 'file' && data.fileName ? `${ORIGIN_TEXT.file}: ${data.fileName}` : ORIGIN_TEXT[data.origin]} wide />
-          <Fact label="Rapor tarihi" value={report.generated_at} />
-          <Fact label="Test kümesi" value={dataset?.test_size != null ? `${formatInteger(dataset.test_size)} örnek` : '—'} />
-          <Fact label="Eğitim kümesi" value={dataset?.train_size != null ? `${formatInteger(dataset.train_size)} örnek` : '—'} />
-          <Fact label="Zararlı oranı" value={dataset?.positive_ratio != null ? formatPercent(dataset.positive_ratio) : '—'} />
-          <Fact label="Bölme yöntemi" value={dataset?.split_strategy ?? '—'} wide />
-        </dl>
-        {dataset?.description || report.notes ? (
-          <p className="mt-3 max-w-[80ch] text-sm leading-relaxed text-ink-3">{[dataset?.description, report.notes].filter(Boolean).join(' ')}</p>
-        ) : null}
+      <section aria-labelledby="summary-title">
+        <h2 id="summary-title" className={SECTION_TITLE}>
+          Test sonucu
+        </h2>
+        {data.origin === 'file' ? <p className={SECTION_TEXT}>Yüklenen dosya: {data.fileName}</p> : null}
+        <div className="mt-6">
+          <ModelSummary model={model} testSize={report.dataset?.test_size} />
+        </div>
         {issues.length > 0 ? (
-          <div role="alert" className="mt-4 rounded-[4px] border border-caution-line bg-caution-soft px-4 py-3 text-sm text-ink">
+          <div role="alert" className="mt-4 rounded-[6px] border border-caution-line bg-caution-soft px-5 py-4 text-[17px] text-ink">
             <p className="font-semibold text-caution">Tutarlılık uyarısı</p>
             <p className="mt-1">Raporlanan bazı metrikler karmaşıklık matrisinden hesaplananla uyuşmuyor:</p>
             <ul className="mt-1 list-disc pl-5">
               {issues.slice(0, 6).map((issue) => (
                 <li key={`${issue.modelName}-${String(issue.metric)}`}>
-                  {issue.modelName}, {METRIC_LABELS[issue.metric].long}: raporda {formatMetric(issue.reported)}, matristen{' '}
+                  {issue.modelName}, {METRIC_LABELS[issue.metric]}: raporda {formatMetric(issue.reported)}, matristen{' '}
                   {formatMetric(issue.computed)}
                 </li>
               ))}
@@ -182,165 +167,41 @@ function MetricsReportView({ data }: { data: LoadedMetrics }) {
         ) : null}
       </section>
 
-      {report.benchmarks && report.benchmarks.length > 0 ? (
-        <section aria-labelledby="literature-title">
-          <h2 id="literature-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
-            Literatürle karşılaştırma
+      {comparisons.length > 0 ? (
+        <section aria-labelledby="comparison-title" data-testid="model-comparison">
+          <h2 id="comparison-title" className={SECTION_TITLE}>
+            Doğruluk karşılaştırması
           </h2>
-          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
-            Aynı işi yapan yayımlanmış çalışmaların kullandığı veri setlerinde, onların bölme yöntemiyle ölçülen sonuçlar.
-            Literatür satırları makalelerden alınmıştır; bizim satırlarımız backend/scripts/benchmark ile yeniden üretilebilir.
-            Ayrıntı ve kaynaklar: docs/LITERATUR_KARSILASTIRMA.md.
-          </p>
-          <div className="mt-4 space-y-8">
-            {report.benchmarks.map((b) => (
-              <BenchmarkTable key={b.id} benchmark={b} />
+          {benchmark ? (
+            <p className={SECTION_TEXT}>
+              Bütün modeller aynı açık veri setinde ölçüldü: {benchmark.name}. {model.name} da burada bu veriyle eğitildi, bu yüzden
+              doğruluğu yukarıdaki test sonucundan farklıdır.
+            </p>
+          ) : null}
+          <div className={`mt-6 grid gap-4 ${comparisons.length > 1 ? 'lg:grid-cols-2' : ''}`}>
+            {comparisons.map((comparison) => (
+              <ModelComparison key={comparison.id} comparison={comparison} />
             ))}
           </div>
+          {benchmark ? (
+            <p className={SECTION_TEXT}>
+              Literatürdeki modeller QR kodun görüntüsüne bakar. {model.name} kodu çözer ve içindeki adrese bakar.
+            </p>
+          ) : null}
         </section>
       ) : null}
 
-      {report.goals && report.goals.length > 0 ? (
-        <section aria-labelledby="goals-title">
-          <h2 id="goals-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
-            Bitirme hedefleri
+      {model.confusion_matrix ? (
+        <section aria-labelledby="matrix-title">
+          <h2 id="matrix-title" className={SECTION_TITLE}>
+            Karmaşıklık matrisi
           </h2>
-          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
-            Önerilen kabul ölçütleri (docs/BITIRME_YOL_HARITASI.md) ve çalışan modelin bu ölçütlere göre durumu.
-          </p>
-          <div className="mt-4">
-            <GoalsTable goals={report.goals} />
+          <p className={SECTION_TEXT}>{model.name} test adreslerinde ne karar verdi? Yüzdeler satır içindeki orandır.</p>
+          <div className="mt-6 max-w-4xl">
+            <ConfusionMatrix matrix={model.confusion_matrix} modelName={model.name} />
           </div>
         </section>
       ) : null}
-
-      {report.real_qr_tests && report.real_qr_tests.length > 0 ? (
-        <section aria-labelledby="real-qr-title">
-          <h2 id="real-qr-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
-            Gerçek QR testi
-          </h2>
-          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
-            Telefonla okutulmuş, zararsız olduğu bilinen QR kodlar. Skorlar sonuç dosyası üretilirken çalışan modelle yeniden
-            hesaplanır. Bağlantılar açılmaz.
-          </p>
-          <div className="mt-4">
-            <RealQrTable tests={report.real_qr_tests} />
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="table-title">
-        <h2 id="table-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
-          Özet tablo
-        </h2>
-        <div className="mt-4">
-          <MetricsTable models={report.models} />
-        </div>
-      </section>
-
-      <section aria-label="Metrik grafikleri" className="space-y-12">
-        <GroupedMetricsChart models={report.models} />
-        <div className="grid gap-12 lg:grid-cols-2">
-          <SingleMetricChart
-            models={report.models}
-            metric="f1"
-            title="F1 skoru"
-            description="Kesinlik ve duyarlılığın dengesi. Sınıflar dengesizken doğruluktan daha güvenilir bir özettir."
-          />
-          <SingleMetricChart
-            models={report.models}
-            metric="false_positive_rate"
-            title="Yanlış alarm oranı"
-            description="Normal bağlantıların ne kadarının yanlışlıkla zararlı sayıldığı. Düşük olması kullanıcı güveni için kritiktir."
-          />
-        </div>
-        <RocChart models={report.models} />
-      </section>
-
-      {report.evaluations && report.evaluations.length > 0 ? (
-        <section aria-labelledby="evaluations-title">
-          <h2 id="evaluations-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
-            Çalışan modelin test kümeleri
-          </h2>
-          <p className="mt-1 max-w-[75ch] text-sm leading-relaxed text-ink-3">
-            Aynı model, aynı eşikle farklı veri kümelerinde. Kümeler arasında fark büyükse model eğitim verisinin dışına iyi
-            genellemiyor demektir.
-          </p>
-          <div className="mt-4">
-            <EvaluationsTable evaluations={report.evaluations} />
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-labelledby="detail-title" className="border-t border-rule pt-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="detail-title" className="text-xl font-semibold tracking-[-0.01em] text-ink">
-            Model ayrıntısı
-          </h2>
-          <div role="radiogroup" aria-labelledby={selectorId} className="flex flex-wrap gap-1 rounded-[6px] border border-rule bg-surface p-1">
-            <span id={selectorId} className="sr-only">
-              Model seçin
-            </span>
-            {report.models.map((model, index) => {
-              const active = model.id === selected.id
-              return (
-                <button
-                  key={model.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setSelectedId(model.id)}
-                  className={`inline-flex min-h-9 items-center gap-2 rounded-[4px] px-3 text-sm font-semibold transition-colors ${
-                    active ? 'bg-ink text-white' : 'text-ink-2 hover:bg-paper'
-                  }`}
-                >
-                  <span aria-hidden="true" className="size-2 rounded-[1px]" style={{ backgroundColor: seriesColor(index) }} />
-                  {model.name}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="mt-8 grid gap-12 lg:grid-cols-2">
-          <figure className="min-w-0">
-            <figcaption>
-              <h3 className="text-[15px] font-semibold text-ink">Karmaşıklık matrisi</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink-3">
-                Satırlar gerçek sınıfı, sütunlar modelin tahminini gösterir. Yüzdeler satır içindeki orandır.
-              </p>
-            </figcaption>
-            <div className="mt-4">
-              {selected.confusion_matrix ? (
-                <ConfusionMatrix matrix={selected.confusion_matrix} modelName={selected.name} />
-              ) : (
-                <p className="text-sm text-ink-3">Bu model için karmaşıklık matrisi verisi yok.</p>
-              )}
-            </div>
-          </figure>
-          <figure className="min-w-0">
-            <figcaption>
-              <h3 className="text-[15px] font-semibold text-ink">Özellik önemi</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink-3">
-                Modelin kararlarında en çok ağırlık verdiği 10 özellik. Ölçek modele göre değişir; modeller arasında doğrudan
-                karşılaştırılmamalıdır.
-              </p>
-            </figcaption>
-            <div className="mt-4">
-              <FeatureImportanceChart model={selected} labelFor={featureLabel} />
-            </div>
-          </figure>
-        </div>
-      </section>
-    </div>
-  )
-}
-
-function Fact({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
-  return (
-    <div className={wide ? 'col-span-2 sm:col-span-1' : ''}>
-      <dt className="text-ink-3">{label}</dt>
-      <dd className="mt-0.5 font-medium text-ink">{value}</dd>
     </div>
   )
 }

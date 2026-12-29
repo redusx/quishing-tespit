@@ -152,8 +152,8 @@ flowchart LR
 #### E. Arayüz (`frontend/src/`)
 - **Analiz:** sürükle-bırak, dosya seçme, yapıştırma, canlı kamera, elle giriş, çoklu QR seçimi; alan adı vurgulu ve
   tıklanamayan adres gösterimi. Canlı kamera yalnızca `https` veya `localhost` adresinde açılır.
-- **Model performansı:** V11–V15 karşılaştırması, değerlendirme kümeleri, gerçek QR denemesi, 12 hedefin durumu, literatür
-  kıyası. Raporlanan metrikler karmaşıklık matrisinden yeniden hesaplanıp denetlenir.
+- **Model performansı:** KareKalkan'ın (V15) iç test sonucu, diğer makine öğrenmesi modelleri ve literatürle doğruluk
+  karşılaştırması, karmaşıklık matrisi. Raporlanan metrikler karmaşıklık matrisinden yeniden hesaplanıp denetlenir.
 - **Geçmiş:** son 50 analiz, yalnızca tarayıcının `localStorage` alanında.
 - **Demo modu** gerçek sonuçla karışmayacak şekilde her ekranda işaretlidir.
 

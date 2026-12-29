@@ -52,7 +52,7 @@
 |---|---|---|---|---|
 | 1 | Normal ve zararlı QR kodları ayırt eden **çalışan prototip / analiz hattı** | QR çözme (tarayıcıda), URL doğrulama, model sunucusu, üç bantlı karar | Yeni oltalamada ve marka kısa linklerinde model zayıf | ✅ Çalışıyor |
 | 2 | LR, RF ve XGBoost'un doğruluk, F1 ve FPR bakımından **karşılaştırmalı deney sonuçları** | Trad & Chehab ve PhiUSIIL veri setlerinde LR / RF / XGBoost / SVM, rastgele ve alan adına göre gruplu bölmeyle, 5 tohum | Kendi eğitim verimizde aynı kıyas, hiperparametre araması, istatistiksel test, hata analizi | 🟡 Kısmen |
-| 3 | En başarılı modelin entegre edildiği **kullanılabilir web arayüzü** ve test senaryoları | Arayüz, sunucu, performans sayfası (sürümler, 6 test kümesi, hedefler, literatür kıyası), otomatik testler | Elle test listesi (M1–M20) ve kullanıcı denemesi uygulanmadı | ✅ Tamam |
+| 3 | En başarılı modelin entegre edildiği **kullanılabilir web arayüzü** ve test senaryoları | Arayüz, sunucu, performans sayfası (test sonucu, model ve literatür kıyası), otomatik testler | Elle test listesi (M1–M20) ve kullanıcı denemesi uygulanmadı | ✅ Tamam |
 | 4 | **Bitirme raporu**, sunum/poster ve **TÜBİTAK 2209-A** altyapısı | Proje raporu, teknik rehber, literatür karşılaştırması, veri hazırlama raporu, EDA, veri kartı, V15 model raporu | Final rapor biçimi, sunum, poster, 2209-A metni | 🟡 Kısmen |
 
 > **Not:** Roller: Öğrenci 1 veri (`veri/`), Öğrenci 2 model (`modeller/`), Öğrenci 3 web ve entegrasyon (`frontend/`,
@@ -570,7 +570,7 @@ cd backend
 ```
 
 - Kısayol denetimi: §4.1
-- V15 sonuçları, gerçek QR testi ve hedefler (§3, §8): `metrics/experiment_results.json` ve web'deki performans sayfası
+- V15 sonuçları, gerçek QR testi ve hedefler (§3, §8): `metrics/experiment_results.json` (web'deki performans sayfası yalnızca iç testi ve literatür kıyasını gösterir)
 - Gerçek QR bağlantıları: `metrics/gercek_qr_kabul_testi.csv`
 - Literatür kıyası: [LITERATUR_KARSILASTIRMA.md](LITERATUR_KARSILASTIRMA.md) §7
 - V8 sonuçları: `modeller/v8_eski/sonuclar/` ve `git show a89407d:backend/metrics/experiment_results.json`

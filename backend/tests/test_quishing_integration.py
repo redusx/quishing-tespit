@@ -25,7 +25,7 @@ def test_gercek_model_ve_metrik_entegrasyonu(monkeypatch):
         assert health.status_code == 200
         h = health.json()
         assert h["model_loaded"] is True
-        assert h["model_name"].startswith("V15")
+        assert h["model_name"] == "KareKalkan"
         assert h["metrics_available"] is True
 
         analyze = client.post("/api/analyze", json={"url": "https://www.google.com"})
@@ -40,7 +40,9 @@ def test_gercek_model_ve_metrik_entegrasyonu(monkeypatch):
         assert metrics.status_code == 200
         m = metrics.json()
         assert m["is_demo"] is False
-        assert m["models"][0]["name"] == "V15 (çalışan model)"
+        assert [x["name"] for x in m["models"]] == ["KareKalkan"]
+        groups = {r["group"] for r in m["benchmarks"][0]["rows"]}
+        assert {"ours", "ml_baseline", "literature"} <= groups
         assert m["goals"] and m["real_qr_tests"] and m["evaluations"]
 
 

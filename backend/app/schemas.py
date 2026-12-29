@@ -139,6 +139,8 @@ class BenchmarkRow(BaseModel):
     model: str
     source: str
     ours: bool
+    # Performans sayfasındaki yeri; boşsa satır yalnızca bu dosyada kayıt olarak durur
+    group: Optional[Literal["ours", "ml_baseline", "literature"]] = None
     accuracy: Optional[Probability] = Field(default=None, ge=0, le=1)
     accuracy_std: Optional[float] = None
     f1: Optional[Probability] = Field(default=None, ge=0, le=1)

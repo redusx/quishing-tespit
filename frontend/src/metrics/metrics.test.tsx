@@ -1,12 +1,32 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import demoMetrics from '../demo/demoMetrics.json'
 import { metricsReportSchema } from '../api/schemas'
 import { readConfig } from '../config'
 import { MetricsPage } from '../pages/MetricsPage'
 import { checkConsistency } from './consistency'
 import { loadBundledDemoMetrics, loadMetricsFile } from './metricsSource'
+
+/** Sunucunun döndürdüğü rapor biçimi: tek model ve literatür kıyası */
+const apiReport = {
+  ...demoMetrics,
+  is_demo: false,
+  models: [{ ...demoMetrics.models[0], id: 'karekalkan', name: 'KareKalkan' }],
+  benchmarks: [
+    {
+      id: 'kiyas',
+      name: 'Kıyas kümesi',
+      protocol: 'rastgele %80/%20',
+      rows: [
+        { model: 'LightGBM', source: 'Makale 2025', ours: false, group: 'literature', accuracy: 0.829, link: 'https://arxiv.org/abs/1' },
+        { model: 'XGBoost', source: 'Bu proje', ours: true, group: 'ml_baseline', accuracy: 0.9 },
+        { model: 'KareKalkan', source: 'Bu proje', ours: true, group: 'ours', accuracy: 0.968 },
+        { model: 'Ham URL', source: 'Bu proje', ours: true, group: null, accuracy: 0.961 },
+      ],
+    },
+  ],
+}
 
 describe('deney sonuçları', () => {
   it('örnek demo verisi şemaya uyar ve demo olarak işaretlidir', () => {
@@ -40,13 +60,13 @@ describe('deney sonuçları', () => {
 })
 
 describe('Model performansı sayfası', () => {
-  it('demo verisini açık bir uyarıyla ve tabloyla gösterir', () => {
+  it('demo verisini açık bir uyarıyla ve karşılaştırmayla gösterir', () => {
     render(<MetricsPage config={readConfig({ VITE_API_MODE: 'demo' })} />)
     expect(screen.getByTestId('demo-metrics-banner')).toHaveTextContent('Sentetik demo verisi')
     expect(screen.getByTestId('metrics-report')).toHaveAttribute('data-demo', 'true')
-    const table = screen.getByTestId('metrics-table')
-    expect(table).toHaveTextContent('XGBoost')
-    expect(table).toHaveTextContent('0,954')
+    const comparison = screen.getByTestId('comparison-models')
+    expect(comparison).toHaveTextContent('XGBoost')
+    expect(comparison).toHaveTextContent('Random Forest')
     expect(screen.getByTestId('confusion-matrix')).toHaveTextContent('1.342')
   })
 
@@ -57,5 +77,22 @@ describe('Model performansı sayfası', () => {
     await userEvent.upload(screen.getByTestId('metrics-file-input'), file)
     expect(await screen.findByText('Yüklenen dosya: deney1.json')).toBeInTheDocument()
     expect(screen.queryByTestId('demo-metrics-banner')).toBeNull()
+  })
+
+  it('sunucudan gelen raporda modeli iki grupla karşılaştırır, gereksiz bölümleri göstermez', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(apiReport), { headers: { 'Content-Type': 'application/json' } })))
+    render(<MetricsPage config={readConfig({ VITE_API_MODE: 'api' })} />)
+
+    const ml = within(await screen.findByTestId('comparison-ml')).getAllByRole('listitem')
+    expect(ml.map((li) => li.textContent)).toEqual(['KareKalkan%96,8', 'XGBoost%90,0'])
+
+    const literature = screen.getByTestId('comparison-literature')
+    expect(within(literature).getAllByRole('listitem')[0]).toHaveTextContent('KareKalkan')
+    expect(within(literature).getByRole('link', { name: 'Makale 2025' })).toHaveAttribute('href', 'https://arxiv.org/abs/1')
+
+    expect(screen.getByTestId('model-summary')).toHaveTextContent('Kesinlik')
+    expect(screen.queryByText('Ham URL')).toBeNull()
+    expect(screen.queryByText('Sonuç dosyası yükle (JSON)')).toBeNull()
+    vi.unstubAllGlobals()
   })
 })

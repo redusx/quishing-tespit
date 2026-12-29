@@ -19,7 +19,7 @@ V2 (Random Forest) paketi depoda yoktur; V11–V14 ara sürümlerinin sonuçlar�
 | `risk.py`, `tahmin.py`, `qr_input.py` | Puanlama, tek adres tahmini, QR görselinden tahmin |
 | `model.joblib`, `lock.json`, `SHA256SUMS` | Model, eşik ve bütünlük özetleri |
 | `test.csv`, `uci_results.csv`, `images_results.csv`, `paired.csv` | Test kümelerindeki sonuçların özet tabloları (adres adres tahmin içermez) |
-| `comparison.csv`, `gate.txt` | V11–V15 karşılaştırması ve kabul kapısı; performans sayfası bu ikisini okur |
+| `comparison.csv`, `gate.txt` | V11–V15 karşılaştırması ve kabul kapısı; performans sayfasının verisi bu ikisinden üretilir (yalnızca V15 satırları) |
 
 Paket dosyalarını değiştirmeyin: `SHA256SUMS` tutmaz. Kontrol: `cd modeller/v15 && shasum -a 256 -c SHA256SUMS`
 

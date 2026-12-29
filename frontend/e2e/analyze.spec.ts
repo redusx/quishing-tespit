@@ -102,6 +102,6 @@ test.describe('duyarlı yerleşim', () => {
 test('model performansı sayfası demo verisini açıkça işaretler', async ({ page }) => {
   await page.goto('/#/performans')
   await expect(page.getByTestId('demo-metrics-banner')).toBeVisible()
-  await expect(page.getByTestId('metrics-table')).toContainText('Random Forest')
+  await expect(page.getByTestId('model-comparison')).toContainText('Random Forest')
   await expect(page.getByTestId('confusion-matrix')).toBeVisible()
 })

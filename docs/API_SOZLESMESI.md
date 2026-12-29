@@ -44,8 +44,8 @@ Arayüz kullanıcının girdisini önceden normalleştirir (ör. şemasız `orne
   "prediction": "benign",
   "malicious_probability": 0.0886,
   "threshold": 0.9157,
-  "model_name": "V15 Doğrusal SVM (karakter TF-IDF, kalibre)",
-  "model_version": "15.0",
+  "model_name": "KareKalkan",
+  "model_version": "1.0",
   "features": {
     "kanonik_sunucu": "ornek.com.tr",
     "kanonik_yol": "/menu",
@@ -101,14 +101,14 @@ Arayüz ayrıca şunları ayrı ayrı ele alır: sunucuya hiç bağlanılamamas�
 {
   "status": "ok",
   "model_loaded": true,
-  "model_name": "V15 Doğrusal SVM (karakter TF-IDF, kalibre)",
-  "model_version": "15.0",
+  "model_name": "KareKalkan",
+  "model_version": "1.0",
   "model_error": null,
   "metrics_available": true
 }
 ```
 
-Arayüz bu yanıtı üst çubuktaki durum etiketinde kullanır ("V15 Doğrusal SVM (karakter TF-IDF, kalibre) v15.0 hazır", "API bağlı, model yüklenmedi", "Model API'sine ulaşılamıyor"). Model yüklenemediyse
+Arayüz bu yanıtı üst çubuktaki durum etiketinde kullanır ("KareKalkan v1.0 hazır", "API bağlı, model yüklenmedi", "Model API'sine ulaşılamıyor"). Model yüklenemediyse
 `model_loaded` `false` olur, `model_name` ve `model_version` `null` döner, nedeni `model_error` içinde yazar.
 
 ---
@@ -117,7 +117,7 @@ Arayüz bu yanıtı üst çubuktaki durum etiketinde kullanır ("V15 Doğrusal S
 
 Deney sonuçları. Sunucu `backend/metrics/experiment_results.json` dosyasını döndürür; dosya yoksa **404** (`metrics_not_available`), bozuksa **500** (`metrics_invalid`).
 
-Aynı biçimdeki bir dosya, arayüzdeki "Sonuç dosyası yükle (JSON)" düğmesiyle de açılabilir. Dosya elle yazılmaz:
+Aynı biçimdeki bir dosya, arayüzdeki "Sonuç dosyası yükle (JSON)" düğmesiyle de açılabilir (demo modunda veya sunucudan sonuç gelmediğinde). Dosya elle yazılmaz:
 `backend/scripts/generate_metrics.py` teslim paketindeki sonuçlardan ve çalışan modelden üretir.
 
 Kısaltılmış örnek (listelerde yalnızca ilk kayıt):
@@ -126,7 +126,7 @@ Kısaltılmış örnek (listelerde yalnızca ilk kayıt):
 {
   "schema_version": "1.1",
   "is_demo": false,
-  "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
+  "title": "KareKalkan: iç test, literatür kıyası, değerlendirme kümeleri ve gerçek QR testi",
   "generated_at": "2026-12-29",
   "notes": "Kabul durumu: 12 hedeften 4 tanesi karşılandı. ...",
   "dataset": {
@@ -138,8 +138,8 @@ Kısaltılmış örnek (listelerde yalnızca ilk kayıt):
   },
   "models": [
     {
-      "id": "v15",
-      "name": "V15 (çalışan model)",
+      "id": "karekalkan",
+      "name": "KareKalkan",
       "metrics": {
         "accuracy": 0.835415,
         "precision": 0.981523,
@@ -170,10 +170,10 @@ Kısaltılmış örnek (listelerde yalnızca ilk kayıt):
   ],
   "benchmarks": [
     {
-      "id": "trad_chehab", "name": "Trad & Chehab quishing veri seti", "protocol": "Makalelerle aynı: ...",
+      "id": "trad_chehab", "name": "Trad & Chehab quishing veri seti, 9.987 QR kod", "protocol": "Makalelerle aynı: ...",
       "rows": [
         {
-          "model": "LightGBM (QR pikselleri)", "source": "Trad & Chehab 2025", "ours": false,
+          "model": "LightGBM (QR pikselleri)", "source": "Trad & Chehab 2025", "ours": false, "group": "literature",
           "accuracy": 0.8293, "f1": 0.8214, "roc_auc": 0.9106, "link": "https://arxiv.org/abs/2505.03451"
         }
       ]
@@ -182,13 +182,17 @@ Kısaltılmış örnek (listelerde yalnızca ilk kayıt):
 }
 ```
 
+`benchmarks[].rows[].group` satırın sayfadaki yerini belirler: `ours` (KareKalkan), `ml_baseline` (diğer makine öğrenmesi
+modelleri), `literature` (yayımlanmış sonuçlar). `null` olan satırlar yalnızca dosyada durur. Sayfa ilk kıyas kümesini,
+`models[0]` kaydını ve `dataset.test_size` değerini kullanır.
+
 | Alan | Zorunlu | Açıklama |
 |---|---|---|
 | `is_demo` | Evet | `true` ise arayüz sayfanın üstünde "Sentetik demo verisi" uyarısı gösterir. Gerçek sonuçlarda `false` olmalı. |
 | `models[].metrics.*` | Evet (`roc_auc` hariç) | 0–1 arası. `false_positive_rate = fp / (fp + tn)` |
 | `models[].confusion_matrix` | Hayır | `tn`, `fp`, `fn`, `tp` tam sayıları. Satır/sütun karışıklığını önlemek için bilinçli olarak dizi değil nesne. |
-| `models[].roc_curve` | Hayır | `fpr` artan sırada noktalar; `sklearn.metrics.roc_curve` çıktısından üretilebilir. V15 raporunda yoktur; arayüz yalnızca verilmişse çizer. |
-| `models[].feature_importance` | Hayır | En önemli özellikler; arayüz en fazla 10 tanesini gösterir. V15'te en ağır karakter parçaları. |
+| `models[].roc_curve` | Hayır | `fpr` artan sırada noktalar; `sklearn.metrics.roc_curve` çıktısından üretilebilir. Sayfada gösterilmez. |
+| `models[].feature_importance` | Hayır | En önemli özellikler; KareKalkan'da en ağır karakter parçaları. Sayfada gösterilmez. |
 | `evaluations` | Hayır | Çalışan modelin farklı test kümelerindeki sonucu. `roc_auc`, `brier`, `ece` boş olabilir. |
 | `real_qr_tests` | Hayır | Telefonla okutulmuş QR'ların sonucu. `expected`: `"normal"` veya `"zararlı"`. Zararsız bir QR'a "şüpheli" denmesi `correct: true` sayılır; yanlış alarm yalnızca "zararlı" kararıdır. |
 | `goals` | Hayır | Kabul ölçütleri. `met`: `true`, `false` veya ölçülemediyse `null`. Tanımları: `docs/BITIRME_YOL_HARITASI.md` §8. |

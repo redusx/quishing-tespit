@@ -61,7 +61,6 @@ Klasör: `frontend/`
 | **Tailwind CSS** | Sayfadaki renkleri, boşlukları, kart kenarlıklarını ve telefon/bilgisayar ekran uyumunu pratik sınıflarla tasarlamayı sağlayan stil aracı. |
 | **zxing-wasm (WebAssembly)** | Normalde C++ dilinde yazılmış çok güçlü bir barkod/QR okuyucu olan ZXing motorunun, tarayıcı içinde çok hızlı çalışabilen **WebAssembly** sürümü. İnternet kesik olsa bile tarayıcı içinde QR çözebilir. |
 | **tldts** | Bir internet adresinin ana alan adını bulur. Örneğin `giris.ornekbank.com.tr` içindeki asıl kayıtlı alan adının `ornekbank.com.tr` olduğunu anlar ve ekranda altını çizer. |
-| **Recharts** | "Model Performansı" sayfasındaki sütun grafiklerini ve ROC eğrilerini çizen grafik kütüphanesi. |
 | **Zod** | Sunucudan gelen cevabın sözleşmeye (beklenen JSON yapısına) uyup uymadığını kontrol eden güvenlik süzgeci. Bozuk veya eksik bir veri gelirse ekranda saçma sonuç göstermez. |
 | **Vitest & Playwright** | Otomatik test araçları. **Vitest** küçük kod parçalarını saniyeler içinde test eder; **Playwright** ise gerçek bir Chrome tarayıcısını açıp sanki bir insanmış gibi masaüstü ve telefon (Pixel 7) boyutunda dosya yükleyip butonlara basarak sistemi test eder. |
 

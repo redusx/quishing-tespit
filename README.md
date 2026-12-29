@@ -4,9 +4,9 @@
 
 Kullanıcı bir QR kod görseli yükler, kamerayla tarar veya bağlantıyı elle girer. QR kod tarayıcıda çözülür, içindeki bağlantı
 model sunucusuna gönderilir ve modelin risk puanı ile kararı (normal, şüpheli, zararlı) gösterilir. Bağlantı hiçbir
-zaman açılmaz. Ayrı bir sayfada model sürümlerinin, test kümelerinin, hedeflerin ve literatür kıyasının sonuçları vardır.
+zaman açılmaz. Ayrı bir sayfada modelin test sonucu, diğer modellerle ve literatürle karşılaştırması vardır.
 
-> **Durum (29 Aralık 2026):** Çalışan model **V15** (karakter TF-IDF + doğrusal SVM, kalibre). Araştırma prototipidir;
+> **Durum (29 Aralık 2026):** Çalışan model **KareKalkan** (teknik sürüm adı V15; karakter TF-IDF + doğrusal SVM, kalibre). Araştırma prototipidir;
 > 12 hedefin 4'ü karşılandı ve model paketi gerçek kullanıma hazır değil olarak işaretli.
 >
 > | Test (çalışan V15, eşik 0,916) | Yakalama | Yanlış alarm |
@@ -147,7 +147,7 @@ bu yüzden CORS ayarı gerekmez. Üst çubuktaki etiket bağlantı durumunu gös
 
 | Etiket | Anlamı |
 |---|---|
-| V15 Doğrusal SVM (…) v15.0 hazır | Backend çalışıyor, model yüklü |
+| KareKalkan v1.0 hazır | Backend çalışıyor, model yüklü |
 | API bağlı, model yüklenmedi | Backend çalışıyor, `models/` klasörü boş, dosya bozuk veya model açılamadı (fareyle üzerine gelince neden görünür) |
 | Model API'sine ulaşılamıyor | Backend kapalı veya adres yanlış |
 
@@ -163,7 +163,7 @@ dosyasındaki `QUISHING_CORS_ORIGINS` listesine arayüzün adresini ekleyin.
 
 ## 3. Çalışan model ve model değiştirme
 
-### 3.0 Bağlı olan model: V15
+### 3.0 Bağlı olan model: KareKalkan (V15)
 
 | Dosya | Görevi |
 |---|---|
@@ -248,9 +248,10 @@ Yanıt yapısı değişirse yalnızca `backend/app/schemas.py`, `frontend/src/ap
 
 ## 4. Deney sonuçları
 
-API modunda performans sayfası gerçek sonuçları gösterir: V11 – V15 karşılaştırması, beş test kümesi ve zaman testi,
-gerçek QR denemesi, 12 hedefin durumu ve literatür kıyası. Kaynağı `modeller/v15/` içindeki sonuç tabloları ve çalışan
-modeldir. Dosyayı yeniden üretmek için:
+API modunda performans sayfası KareKalkan'ın iç test sonucunu, aynı veride diğer makine öğrenmesi modelleri
+ve literatürle doğruluk karşılaştırmasını ve karmaşıklık matrisini gösterir. Diğer test kümeleri, gerçek QR denemesi ve 12
+hedefin durumu sayfada gösterilmez; sonuç dosyasında ve [proje raporunda](docs/PROJE_RAPORU.md) durur. Kaynağı
+`modeller/v15/` içindeki sonuç tabloları ve çalışan modeldir. Dosyayı yeniden üretmek için:
 
 ```bash
 cd backend
@@ -263,7 +264,7 @@ Model performansı sayfası üç kaynaktan veri alabilir:
 
 1. **Demo modunda:** uygulamayla gelen sentetik örnek (`frontend/src/demo/demoMetrics.json`, `"is_demo": true`).
 2. **API modunda:** `GET /api/metrics`, yani `backend/metrics/experiment_results.json` dosyası.
-3. **Her iki modda:** sayfadaki "Sonuç dosyası yükle (JSON)" düğmesi.
+3. **Demo modunda veya sunucudan sonuç gelmediğinde:** sayfadaki "Sonuç dosyası yükle (JSON)" düğmesi.
 
 Dosya biçimi: [docs/API_SOZLESMESI.md](docs/API_SOZLESMESI.md). Gerçek sonuçlarda `"is_demo": false` yazar.
 Sayfa, raporlanan metrikleri karmaşıklık matrisinden yeniden hesaplar ve tutarsızlık varsa uyarı gösterir.
@@ -317,7 +318,7 @@ Tarayıcı                                                    Sunucu (FastAPI)
 | `frontend/src/api/apiAnalyzer.ts` | Gerçek backend istemcisi |
 | `frontend/src/api/demoAnalyzer.ts` | Demo modu (model değildir) |
 | `frontend/src/pages/` | Analiz, Model performansı, Geçmiş sayfaları |
-| `frontend/src/charts/` | Recharts grafikleri, karmaşıklık matrisi, metrik tablosu |
+| `frontend/src/charts/` | Model özeti, doğruluk karşılaştırması, karmaşıklık matrisi |
 | `frontend/src/metrics/` | Deney sonuçlarının yüklenmesi ve tutarlılık kontrolü |
 | `backend/app/main.py` | Uç noktalar |
 | `backend/app/v15_risk.py`, `v15_predictor.py` | Çalışan model: puanlama ve üç bantlı karar |
@@ -328,7 +329,7 @@ Tarayıcı                                                    Sunucu (FastAPI)
 | `backend/scripts/kisayol_denetimi.py` | Veri setinde kısayol (www, yol, https) denetimi |
 | `backend/scripts/benchmark/` | Literatür veri setleriyle kıyas deneyleri |
 
-Kullanılan başlıca kütüphaneler: React 19, Vite, Tailwind CSS 4, Recharts, zxing-wasm (ZXing-C++), zod, tldts,
+Kullanılan başlıca kütüphaneler: React 19, Vite, Tailwind CSS 4, zxing-wasm (ZXing-C++), zod, tldts,
 FastAPI, pydantic, scikit-learn 1.6.1, joblib. Testler: Vitest, Testing Library, Playwright, pytest.
 
 ---

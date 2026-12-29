@@ -48,6 +48,6 @@ modunda hem çalışan V15 modeliyle aynı sonucu verir; mod belirtilen satırla
 | M15 | Demo modunda her ekrana bakın | Üstte taramalı "Demo modu" şeridi; her sonuçta "Demo sonucu" etiketi; Model performansı sayfasında "Sentetik demo verisi" uyarısı | ☐ |
 | M16 | Tarayıcının geliştirici araçlarında Ağ sekmesini açıp bir analiz yapın | QR'daki adrese hiçbir istek gitmez; görsel hiçbir yere yüklenmez | ☐ |
 | M17 | Geçmiş sayfasına gidin, bir kayda tıklayın, sonra "Geçmişi temizle"ye iki kez basın | Kayıt ayrıntısı açılır; temizleme iki adımda onaylanır | ☐ |
-| M18 | Model performansı sayfasında "Sonuç dosyası yükle" ile `backend/metrics/experiment_results.example.json` dosyasını açın | Demo uyarısıyla birlikte tablo ve grafikler; "Kaynak: Yüklenen dosya" | ☐ |
+| M18 | Demo modunda Model performansı sayfasında "Sonuç dosyası yükle" ile `backend/metrics/experiment_results.example.json` dosyasını açın | Demo uyarısıyla birlikte özet, karşılaştırma ve matris; "Yüklenen dosya: …" yazısı | ☐ |
 | M19 | Telefonda (veya tarayıcının 375 px mobil görünümünde) üç sayfayı gezin | Yatay kaydırma yok; menü ve butonlar parmakla rahat dokunulabilir | ☐ |
 | M20 | Yalnızca klavyeyle (Tab, Enter) bir analiz yapın | Odak her zaman görünür; sonuç geldiğinde odak sonuç başlığına geçer | ☐ |

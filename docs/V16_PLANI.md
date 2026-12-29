@@ -68,7 +68,7 @@ Bölme: kayıtlı alan adına göre gruplu (V15 ile aynı) + zamana göre ayrıl
 
 ## 4. Değerlendirme ve kabul
 
-Tüm sayılar `backend/scripts/generate_metrics.py` ile performans sayfasına otomatik yansır.
+Tüm sayılar `backend/scripts/generate_metrics.py` ile sonuç dosyasına otomatik yansır; performans sayfası iç testi ve kıyası gösterir.
 
 | Ölçüt | V15 | V16 kabul hedefi |
 |---|---|---|

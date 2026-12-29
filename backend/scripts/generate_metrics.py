@@ -1,13 +1,14 @@
-"""Çalışan V15 modelinin deney sonuçlarını model performansı sayfasının biçimine çevirir.
+"""KareKalkan modelinin (modeller/v15 paketi) deney sonuçlarını model performansı sayfasının biçimine çevirir.
 
-Girdi:  modeller/v15/comparison.csv    V11–V15 sürümlerinin aynı bölmelerdeki sonuçları (Ömer · Öğrenci 2)
+Girdi:  modeller/v15/comparison.csv    sürümlerin aynı bölmelerdeki sonuçları; yalnızca V15 satırları okunur (Ömer · Öğrenci 2)
         modeller/v15/gate.txt          paketin kendi kabul kapısı (PASS / FAIL)
         backend/models/                çalışan model (özellik ağırlıkları ve gerçek QR testi bu modelle hesaplanır)
         backend/metrics/gercek_qr_kabul_testi.csv   telefonla okutulmuş gerçek QR bağlantıları
         backend/metrics/dis_kumeler/hyphen_quishing_2026.csv  eğitimden sonra toplanmış dış küme (canlı skorlanır)
 Çıktı:  backend/metrics/experiment_results.json (GET /api/metrics tarafından sunulur)
 
-Sayfadaki "Hedefler" tablosu docs/BITIRME_YOL_HARITASI.md §8'deki önerilen kabul ölçütlerini kullanır.
+Sayfa yalnızca çalışan modelin iç test sonucunu ve ilk kıyas kümesini gösterir. Diğer test kümeleri, gerçek QR testi ve
+docs/BITIRME_YOL_HARITASI.md §8'deki kabul ölçütleri dosyada kayıt olarak durur.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import numpy as np
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 V15_DIR = BACKEND_DIR.parent / "modeller" / "v15"
+MODEL_NAME = "KareKalkan"
 COMPARISON_CSV = V15_DIR / "comparison.csv"
 GATE_TXT = V15_DIR / "gate.txt"
 REAL_QR_CSV = BACKEND_DIR / "metrics" / "gercek_qr_kabul_testi.csv"
@@ -45,20 +47,20 @@ LITERATURE = {
     ],
 }
 BENCH_INFO = {
-    "trad_chehab": ("Trad & Chehab quishing veri seti",
+    "trad_chehab": ("Trad & Chehab quishing veri seti, 9.987 QR kod",
                     "9.987 QR (PhishStorm URL'lerinden üretilmiş, CC-BY-4.0); herkese açık bir quishing kıyas seti. "
                     "Bizim satırlarımızda QR'lar çözülüp URL'ye bakıldı."),
     "phiusiil": ("PhiUSIIL (MDPI örneklemi)",
                  "9.794 URL. Bu kümede normal URL'lerin %100'ü https://www. ile başlıyor; şemayı gören model bu kısayolu öğrenir."),
 }
-OUR_ROWS = [  # (protokol, sonuç anahtarı, gösterilecek ad, not)
-    ("random", "V15 mimarisi (karakter TF-IDF + LinearSVC)", "V15 mimarisi (çözülmüş URL)", None),
-    ("random", "Ham URL (şema + www dahil) + LinearSVC", "Ham URL + LinearSVC", "Şema ve www dahil: kısayolu da öğrenir; çalışan modelde kullanılmıyor"),
-    ("random", "Lojistik regresyon (karakter TF-IDF)", "Lojistik regresyon", None),
-    ("random", "XGBoost (52 sözcüksel özellik)", "XGBoost (52 sözcüksel özellik)", None),
-    ("random", "Random Forest (52 sözcüksel özellik)", "Random Forest (52 sözcüksel özellik)", None),
-    ("grouped", "V15 mimarisi (karakter TF-IDF + LinearSVC)", "V15 mimarisi, alan adına göre gruplu bölme", "Daha zor: testteki siteler eğitimde hiç yok"),
-    ("zeroshot", "V15 (çalışan model, yeniden eğitim yok)", "Çalışan V15, bu veriyle hiç eğitilmeden", "Eşik 0,916"),
+OUR_ROWS = [  # (protokol, sonuç anahtarı, gösterilecek ad, not, sayfadaki grup)
+    ("random", "V15 mimarisi (karakter TF-IDF + LinearSVC)", MODEL_NAME, None, "ours"),
+    ("random", "Ham URL (şema + www dahil) + LinearSVC", "Ham URL + LinearSVC", "Şema ve www dahil: kısayolu da öğrenir; çalışan modelde kullanılmıyor", None),
+    ("random", "Lojistik regresyon (karakter TF-IDF)", "Lojistik regresyon", None, "ml_baseline"),
+    ("random", "XGBoost (52 sözcüksel özellik)", "XGBoost", "52 sözcüksel özellik", "ml_baseline"),
+    ("random", "Random Forest (52 sözcüksel özellik)", "Random Forest", "52 sözcüksel özellik", "ml_baseline"),
+    ("grouped", "V15 mimarisi (karakter TF-IDF + LinearSVC)", f"{MODEL_NAME}, alan adına göre gruplu bölme", "Daha zor: testteki siteler eğitimde hiç yok", None),
+    ("zeroshot", "V15 (çalışan model, yeniden eğitim yok)", f"Sitedeki {MODEL_NAME}, bu veriyle hiç eğitilmeden", "Eşik 0,916", None),
 ]
 MODEL_DIR = BACKEND_DIR / "models"
 OUT_FILE = BACKEND_DIR / "metrics" / "experiment_results.json"
@@ -167,12 +169,12 @@ def _benchmarks() -> list[dict]:
         if not path.exists():
             continue
         res = json.loads(path.read_text(encoding="utf-8"))["protocols"]
-        rows = [dict(ours=False, **r) for r in lit]
-        for proto, key, label, note in OUR_ROWS:
+        rows = [dict(ours=False, group="literature", **r) for r in lit]
+        for proto, key, label, note, group in OUR_ROWS:
             m = res.get(proto, {}).get("models", {}).get(key)
             if not m:
                 continue
-            rows.append(dict(model=label, source="Bu proje", ours=True, accuracy=round(m["accuracy"][0], 4),
+            rows.append(dict(model=label, source="Bu proje", ours=True, group=group, accuracy=round(m["accuracy"][0], 4),
                              accuracy_std=round(m["accuracy"][1], 4) or None, f1=round(m["f1"][0], 4),
                              roc_auc=round(m["roc_auc"][0], 4), note=note))
         name, desc = BENCH_INFO[bid]
@@ -201,23 +203,18 @@ def main() -> int:
     rows = _rows()
     gate = dict(line.split() for line in GATE_TXT.read_text(encoding="utf-8").split("\n") if line.strip())
 
-    # 1. Sürüm karşılaştırması: aynı iç test kümesinde V11–V15
-    models = []
-    for r in [r for r in rows if r["fold"] == "test"]:
-        tp, fn, tn, fp = _cm(r)
-        model = {
-            "id": r["version"].lower(),
-            "name": r["version"] + (" (çalışan model)" if r["version"] == "V15" else ""),
-            "metrics": _binary_metrics(tp, fn, tn, fp, float(r["auc"])),
-            "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
-        }
-        if r["version"] == "V15":
-            model["feature_importance"] = _top_ngrams(predictor)
-        models.append(model)
-    models.sort(key=lambda m: m["id"] != "v15")  # çalışan model önce
-
-    # 2. V15'in tüm değerlendirme kümeleri
+    # 1. Çalışan modelin iç test sonucu
     v15 = {r["fold"]: r for r in rows if r["version"] == "V15"}
+    tp, fn, tn, fp = _cm(v15["test"])
+    model = {
+        "id": "karekalkan",
+        "name": MODEL_NAME,
+        "metrics": _binary_metrics(tp, fn, tn, fp, float(v15["test"]["auc"])),
+        "confusion_matrix": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
+        "feature_importance": _top_ngrams(predictor),
+    }
+
+    # 2. Tüm değerlendirme kümeleri
     evaluations = []
     for fold, (name, desc) in FOLD_NAMES.items():
         r = v15[fold]
@@ -281,12 +278,12 @@ def main() -> int:
     report = {
         "schema_version": "1.1",
         "is_demo": False,
-        "title": "V15 modeli: sürüm karşılaştırması, değerlendirme kümeleri ve gerçek QR testi",
+        "title": f"{MODEL_NAME}: iç test, literatür kıyası, değerlendirme kümeleri ve gerçek QR testi",
         "generated_at": date.today().isoformat(),
         "notes": (
-            f"Kabul durumu: {len(goals)} hedeften {met} tanesi karşılandı. Ömer'in V15 raporu da modeli 'Kabul başarısız' "
-            "olarak işaretliyor (deployment_ready: false). Özet tablo V11–V15 sürümlerini aynı iç test kümesinde "
-            f"karşılaştırır; V14 ve V15 aynı kararları üretir. V15 eşiği {predictor.threshold:.4f} (sabit, test sonrası "
+            f"Kabul durumu: {len(goals)} hedeften {met} tanesi karşılandı. Modelin raporu da (modeller/v15/RAPOR.md) 'Kabul başarısız' "
+            "olarak işaretliyor (deployment_ready: false). "
+            f"Karar eşiği {predictor.threshold:.4f} (sabit, test sonrası "
             "değiştirilmedi). Skor kalibre edilmiştir ama saha olasılığı olarak yorumlanmamalıdır."
         ),
         "dataset": {
@@ -296,7 +293,7 @@ def main() -> int:
             "positive_ratio": round((t_tp + t_fn) / int(test["n"]), 6),
             "split_strategy": "Kayıtlı alan adı düzeyinde gruplu bölme (yerel PSL)",
         },
-        "models": models,
+        "models": [model],
         "evaluations": evaluations,
         "real_qr_tests": real,
         "goals": goals,
