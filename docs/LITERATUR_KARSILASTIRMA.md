@@ -34,7 +34,7 @@ Hocanın ölçütüne göre proje **literatür seviyesinde** sayılabilir; bunu 
 
 ## 2. Literatür: kim ne bildiriyor?
 
-Ayrıntılı tablo: `quishing-projesi/quishing-projesi/rapor/literatur_tablosu.csv`.
+Ayrıntılı tablo: `veri/rapor/literatur_tablosu.csv`.
 
 ### 2.1 QR görüntüsünden karar veren çalışmalar (URL çözülmüyor)
 

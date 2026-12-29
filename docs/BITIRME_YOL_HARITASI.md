@@ -55,9 +55,8 @@
 | 3 | En başarılı modelin entegre edildiği **kullanılabilir web arayüzü** ve test senaryoları | Arayüz, sunucu, performans sayfası (sürümler, 6 test kümesi, hedefler, literatür kıyası), otomatik testler | Elle test listesi (M1–M20) ve kullanıcı denemesi uygulanmadı | ✅ Tamam |
 | 4 | **Bitirme raporu**, sunum/poster ve **TÜBİTAK 2209-A** altyapısı | Proje raporu, teknik rehber, literatür karşılaştırması, veri hazırlama raporu, EDA, veri kartı, V15 model raporu | Final rapor biçimi, sunum, poster, 2209-A metni | 🟡 Kısmen |
 
-> **Not:** Teslim klasörlerinin adları (`ogrenci2_teslim` = veri hazırlama, `Ogrenci3_Teslim_V8` = model) plandaki
-> rollerle birebir örtüşmüyor. Bu doküman plandaki rolleri esas alır: Öğrenci 1 veri, Öğrenci 2 model,
-> Öğrenci 3 web ve entegrasyon.
+> **Not:** Roller: Öğrenci 1 veri (`veri/`), Öğrenci 2 model (`modeller/`), Öğrenci 3 web ve entegrasyon (`frontend/`,
+> `backend/`).
 
 ---
 
@@ -337,7 +336,7 @@ alt alan adı sayısı. Seçenekler:
 katkı yapan ilk n-gramlar. Arayüzde "neden" bölümü bu çıktıyla dolar.
 
 **Model paketi (hedef).** V15 paketinde şu an `model.joblib`, `model_meta.json` ve `lock.json` var; model kartının yerini
-`quishingv15/RAPOR.md` tutuyor. Tam paket şöyle olmalı:
+`modeller/v15/RAPOR.md` tutuyor. Tam paket şöyle olmalı:
 
 ```
 models/
@@ -462,13 +461,13 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılmadı (29 Aralık 2026).
 
 | Kod | Görev | Durum | Şu anki hali / kalan |
 |---|---|---|---|
-| M1 | Kaynak envanteri ve kullanım koşulları | 🟡 | `VERI_KAYNAKLARI_VE_ETIKETLEME.md` ve `backend/metrics/dis_kumeler/KAYNAK.md` var; her kaynağın lisansı tek listede toplanmalı |
+| M1 | Kaynak envanteri ve kullanım koşulları | 🟡 | `veri/teslim/VERI_KAYNAKLARI_VE_ETIKETLEME.md` ve `backend/metrics/dis_kumeler/KAYNAK.md` var; her kaynağın lisansı tek listede toplanmalı |
 | M2 | Ortak kanonikleştirme paketi | 🟡 | Kural V15'in içinde çözüldü; ayrı paket ve birim testleri yok |
 | M3 | Normal sınıf için sayfa düzeyinde tam URL (sitemap, kısa linkler, `www`'siz varyantlar) | ❌ | V16'nın veri ihtiyacı (≥ 2.000 satır) |
 | M4 | Zararlı toplamanın sürmesi | ❌ | Betik hazır, depodaki veri tek güne ait (4 Kasım 2026). İş akışı dosyası alt klasörde olduğu için GitHub onu çalıştırmıyor; kök dizindeki `.github/workflows/` altına taşınmalı |
 | M5 | **Gerçek QR korpusu** (≥ 200 normal QR: ürün, menü, bilet, fatura, afiş, kamu) | ❌ | 5 / 200. Kişisel veri içeren QR alınmaz |
 | M6 | Dengeli veri sürümü, bölmeler, kısayol denetimi | 🟡 | V15 gruplu bölmelerle eğitildi; veri dosyaları ve kısayol denetimi depoda yok |
-| M7 | Literatür tablosu | ✅ | `rapor/literatur_tablosu.csv`: 10 çalışma (ilk hedef 15–20 idi) |
+| M7 | Literatür tablosu | ✅ | `veri/rapor/literatur_tablosu.csv`: 10 çalışma (ilk hedef 15–20 idi) |
 
 ### Öğrenci 2 – Ömer: özellikler, modeller, deneyler
 
@@ -480,7 +479,7 @@ Durum: ✅ yapıldı · 🟡 kısmen · ❌ yapılmadı (29 Aralık 2026).
 | O4 | Kalibrasyon ve iki sınır | ✅ | Eşik 0,9157 seçim kümesinde FPR ≤ %2 ile; şüpheli alt sınırı 0,66 |
 | O5 | Değerlendirme: iç test, zaman, kaynak dışı, dilimler, ablasyon | 🟡 | 6 test kümesi raporlandı; dilim metrikleri ve ablasyon kaldı |
 | O6 | Hata analizi (50 yanlış alarm + 50 kaçırılan) | ❌ | Kategori tablosu ve her kategori için öneri |
-| O7 | Açıklanabilirlik ve model kartı | 🟡 | Model raporu hazır (`quishingv15/RAPOR.md`); tahmine özel gerekçe yok |
+| O7 | Açıklanabilirlik ve model kartı | 🟡 | Model raporu hazır (`modeller/v15/RAPOR.md`); tahmine özel gerekçe yok |
 
 ### Öğrenci 3: servis, web, test
 
@@ -538,7 +537,7 @@ flowchart LR
 - [x] **Performans sayfası:** sürümler, test kümeleri, gerçek QR sonuçları, hedefler, literatür kıyası
 - [x] **"Kısayol öğrenme" bulgusu:** V2 ve V8'in neden başarısız olduğu ve V15'te nasıl giderildiği (§4). Raporun en özgün
   katkısı olabilir.
-- [x] Veri kartı ve model raporu (`quishingv15/RAPOR.md`)
+- [x] Veri kartı ve model raporu (`modeller/v15/RAPOR.md`)
 - [x] Proje raporu, teknik rehber ve literatür karşılaştırması
 - [ ] Final bitirme raporu (okulun istediği biçimde)
 - [ ] Sunum (15–20 dk) ve poster
@@ -565,7 +564,7 @@ flowchart LR
 
 ```bash
 cd backend
-.venv/bin/python scripts/kisayol_denetimi.py ../quishing-projesi/quishing-projesi/ogrenci2_teslim/egitim_verisi.csv
+.venv/bin/python scripts/kisayol_denetimi.py ../veri/teslim/egitim_verisi.csv
 .venv/bin/python scripts/generate_metrics.py
 .venv/bin/python -m pytest -q
 ```
@@ -574,4 +573,4 @@ cd backend
 - V15 sonuçları, gerçek QR testi ve hedefler (§3, §8): `metrics/experiment_results.json` ve web'deki performans sayfası
 - Gerçek QR bağlantıları: `metrics/gercek_qr_kabul_testi.csv`
 - Literatür kıyası: [LITERATUR_KARSILASTIRMA.md](LITERATUR_KARSILASTIRMA.md) §7
-- V8 sonuçları: `Ogrenci3_Teslim_V8/sonuclar/` ve `git show a89407d:backend/metrics/experiment_results.json`
+- V8 sonuçları: `modeller/v8_eski/sonuclar/` ve `git show a89407d:backend/metrics/experiment_results.json`

@@ -1,7 +1,7 @@
 """Çalışan V15 modelinin deney sonuçlarını model performansı sayfasının biçimine çevirir.
 
-Girdi:  quishingv15/comparison.csv     V11–V15 sürümlerinin aynı bölmelerdeki sonuçları (Ömer · Öğrenci 2)
-        quishingv15/gate.txt           paketin kendi kabul kapısı (PASS / FAIL)
+Girdi:  modeller/v15/comparison.csv    V11–V15 sürümlerinin aynı bölmelerdeki sonuçları (Ömer · Öğrenci 2)
+        modeller/v15/gate.txt          paketin kendi kabul kapısı (PASS / FAIL)
         backend/models/                çalışan model (özellik ağırlıkları ve gerçek QR testi bu modelle hesaplanır)
         backend/metrics/gercek_qr_kabul_testi.csv   telefonla okutulmuş gerçek QR bağlantıları
         backend/metrics/dis_kumeler/hyphen_quishing_2026.csv  eğitimden sonra toplanmış dış küme (canlı skorlanır)
@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
-V15_DIR = BACKEND_DIR.parent / "quishingv15"
+V15_DIR = BACKEND_DIR.parent / "modeller" / "v15"
 COMPARISON_CSV = V15_DIR / "comparison.csv"
 GATE_TXT = V15_DIR / "gate.txt"
 REAL_QR_CSV = BACKEND_DIR / "metrics" / "gercek_qr_kabul_testi.csv"
@@ -66,7 +66,7 @@ OUT_FILE = BACKEND_DIR / "metrics" / "experiment_results.json"
 sys.path.insert(0, str(BACKEND_DIR))
 from app.v15_predictor import V15Predictor  # noqa: E402
 
-# quishingv15/RAPOR.md "Protokol" bölümünden
+# modeller/v15/RAPOR.md "Protokol" bölümünden
 TRAIN_SIZE = 13_901
 FOLD_NAMES = {
     "test": ("İç test (V9)", "Kayıtlı alan adına göre ayrılmış test bölümü; sürüm karşılaştırmasının ortak kümesi"),

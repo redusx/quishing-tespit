@@ -1,6 +1,6 @@
 """V15 modeli (Öğrenci 2 · Ömer) için tahmin adaptörü.
 
-V15 bir sklearn tahmincisi değil; quishingv15/risk.py içindeki kendi işlem hattıdır:
+V15 bir sklearn tahmincisi değil; modeller/v15/risk.py içindeki kendi işlem hattıdır:
 URL kanonikleştirme (baştaki www. ve utm_* parametreleri atılır) → karakter TF-IDF + doğrusal SVM
 → lojistik kalibrasyon → tek eşik. app/v15_risk.py, paketteki risk.py dosyasının değiştirilmemiş kopyasıdır.
 

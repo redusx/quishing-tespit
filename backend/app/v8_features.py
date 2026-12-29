@@ -1,6 +1,6 @@
 """V8 metin modeli için girdi hazırlama.
 
-Ogrenci3_Teslim_V8/v8_hibrit_duzeltilmis.py içindeki parse() ve text_inputs() ile birebir aynıdır.
+modeller/v8_eski/v8_hibrit_duzeltilmis.py içindeki parse() ve text_inputs() ile birebir aynıdır.
 Model (TF-IDF karakter n-gramları + Logistic Regression) iki metin sütunu bekler:
 
     host_text   sunucu adı, küçük harfle

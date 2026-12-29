@@ -9,7 +9,7 @@ ayrıca bir şey indirmek gerekmez.
 | `lock.json` | `model.joblib` dosyasının SHA-256 özeti ve eşik. Biri tutmazsa model yüklenmez |
 | `model_meta.json` | Model türü, adı, sürümü ve şüpheli bandının alt sınırı |
 
-`model.joblib` ve `lock.json`, `quishingv15/` klasöründeki teslim paketinin aynısıdır.
+`model.joblib` ve `lock.json`, `modeller/v15/` klasöründeki teslim paketinin aynısıdır.
 
 > **Güvenlik:** `joblib` dosyası açılırken kod çalıştırabilir. Yalnızca ekibin teslim ettiği dosyaları kullanın.
 > SHA-256 kontrolü bozulmuş ya da karışmış dosyayı yakalar; dosyayı kimin gönderdiğini kanıtlamaz.

@@ -18,11 +18,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Kişisel veri: biniş kartı fotoğrafı (ad, PNR) public repoya girmemeli
-realExample/WhatsApp Image 2026-12-08 at sds22.26.14.jpeg
-
 # Çalışma artıkları
 .ipynb_checkpoints/
 
-# Gerçek QR fotoğrafları yalnızca yerelde tutulur (repodan silindi)
+# Gerçek QR fotoğrafları yalnızca yerelde tutulur; kişisel veri içerebilir
+gercek_qr_fotograflari/
 realExample/

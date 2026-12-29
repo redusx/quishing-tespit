@@ -6,7 +6,7 @@ Kullanıcı bir QR kod görseli yükler, kamerayla tarar veya bağlantıyı elle
 model sunucusuna gönderilir ve modelin risk puanı ile kararı (normal, şüpheli, zararlı) gösterilir. Bağlantı hiçbir
 zaman açılmaz. Ayrı bir sayfada model sürümlerinin, test kümelerinin, hedeflerin ve literatür kıyasının sonuçları vardır.
 
-> **Durum (28 Aralık 2026):** Çalışan model **V15** (karakter TF-IDF + doğrusal SVM, kalibre). Araştırma prototipidir;
+> **Durum (29 Aralık 2026):** Çalışan model **V15** (karakter TF-IDF + doğrusal SVM, kalibre). Araştırma prototipidir;
 > 12 hedefin 4'ü karşılandı ve model paketi gerçek kullanıma hazır değil olarak işaretli.
 >
 > | Test (çalışan V15, eşik 0,916) | Yakalama | Yanlış alarm |
@@ -17,21 +17,31 @@ zaman açılmaz. Ayrı bir sayfada model sürümlerinin, test kümelerinin, hede
 >
 > Yayımlanmış quishing veri setinde (Trad & Chehab) aynı yöntem o setin eğitim kısmıyla eğitilince **%96,8** doğruluk
 > alıyor (makaledeki en iyi: %82,9). Çalışan model o veriyi hiç görmeden %85,0 alıyor.
->
-> - Projeyi sıfırdan anlamak için: [SISTEM_VE_TEKNIK_REHBER.md](SISTEM_VE_TEKNIK_REHBER.md)
-> - Kapsam, mimari, bulgular: [PROJE_RAPORU.md](PROJE_RAPORU.md)
-> - Literatürle karşılaştırma: [docs/LITERATUR_KARSILASTIRMA.md](docs/LITERATUR_KARSILASTIRMA.md)
-> - Sıradaki model: [docs/V16_PLANI.md](docs/V16_PLANI.md)
 
-```
-quishing-prototype/
-├── frontend/   React + TypeScript + Vite + Tailwind CSS arayüzü
-├── backend/    FastAPI model sunucusu, çalışan V15 modeli, ölçüm betikleri ve sonuçları
-├── docs/       API sözleşmesi, test senaryoları, literatür kıyası, V16 planı
-├── quishingv15/          V15 teslim paketi: model, rapor, test tahminleri (Öğrenci 2)
-├── Ogrenci3_Teslim_V8/   Önceki model paketi (V8), yalnızca kayıt için
-└── quishing-projesi/     Veri toplama, temizleme ve veri setleri (Öğrenci 1)
-```
+![Analiz sayfası: uydurma bir banka adresi için "Zararlı olabilir" sonucu](docs/gorseller/analiz.png)
+
+## Klasörler
+
+| Klasör | İçerik | Sorumlu |
+|---|---|---|
+| [`frontend/`](frontend) | Web arayüzü: QR okuma, sonuç ekranı, performans sayfası | Öğrenci 3 |
+| [`backend/`](backend) | Model sunucusu, sunucunun yüklediği model (`models/`), ölçüm betikleri ve sonuçlar (`metrics/`) | Öğrenci 3 |
+| [`modeller/`](modeller) | Modelin teslim paketleri: `v15/` (çalışan model ve raporu), `v8_eski/` (bırakılan model) | Öğrenci 2 |
+| [`veri/`](veri) | Veri toplama, temizleme, veri setleri, veri raporları | Öğrenci 1 |
+| [`docs/`](docs) | Bütün belgeler | Ortak |
+
+## Belgeler
+
+| Ne arıyorsunuz? | Belge |
+|---|---|
+| Projeyi sıfırdan, teknik terim bilmeden anlamak | [Teknik rehber](docs/SISTEM_VE_TEKNIK_REHBER.md) |
+| Kapsam, mimari, bulgular, sınırlılıklar | [Proje raporu](docs/PROJE_RAPORU.md) |
+| Benzer çalışmalarla karşılaştırma | [Literatür karşılaştırması](docs/LITERATUR_KARSILASTIRMA.md) |
+| Hedefler, hangisi karşılandı, kim ne yaptı | [Yol haritası](docs/BITIRME_YOL_HARITASI.md) |
+| Çalışan modelin raporu | [V15 raporu](modeller/v15/RAPOR.md) |
+| Sıradaki model | [V16 planı](docs/V16_PLANI.md) |
+| Arayüz ile sunucu arasındaki JSON biçimi | [API sözleşmesi](docs/API_SOZLESMESI.md) |
+| Otomatik ve elle testler | [Test senaryoları](docs/TEST_SENARYOLARI.md) |
 
 ## İçindekiler
 
@@ -43,11 +53,17 @@ quishing-prototype/
 6. [Mimari](#6-mimari)
 7. [Güvenlik ve doğruluk ilkeleri](#7-güvenlik-ve-doğruluk-ilkeleri)
 8. [Henüz tamamlanmamış bölümler](#8-henüz-tamamlanmamış-bölümler)
+9. [Veri kaynakları ve uyarı](#9-veri-kaynakları-ve-uyarı)
 
 ## Gereksinimler
 
 - Node.js 20 veya üstü (22 önerilir)
 - Python 3.10 – 3.13 (yalnızca backend için; model scikit-learn 1.6.1 ile kaydedildi. Denenen sürüm: 3.13)
+
+```bash
+git clone https://github.com/redusx/quishing-tespit.git
+cd quishing-tespit
+```
 
 ---
 
@@ -66,7 +82,7 @@ Tarayıcıda `http://localhost:5173` adresini açın.
 
 ### Demo modu nedir?
 
-`.env` içinde `VITE_API_MODE=demo` olduğunda sonuçlar **bir makine öğrenmesi modelinden gelmez**. `src/api/demoAnalyzer.ts`
+`.env` içinde `VITE_API_MODE=demo` olduğunda sonuçlar **bir makine öğrenmesi modelinden gelmez**. `frontend/src/api/demoAnalyzer.ts`
 içindeki birkaç sabit kural, arayüzün her durumunu denemeye yetecek sahte yanıtlar üretir:
 
 | Bağlantı | Demo sonucu |
@@ -97,7 +113,7 @@ Model performansı sayfasındaki örnek veriler de **sentetiktir** ve sayfada "S
 
 ```bash
 cd backend
-python -m venv .venv
+python3 -m venv .venv              # Windows: python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env
@@ -107,13 +123,24 @@ uvicorn app.main:app --reload --port 8000
 `http://127.0.0.1:8000/docs` adresinde API dokümanı açılır. V15 modeli depoda, `backend/models/` içindedir; ayrıca bir
 şey indirmek gerekmez. Model dosyası eksik ya da bozuksa `/api/analyze` **503** döner (sunucu sahte tahmin üretmez).
 
-**Terminal 2, frontend:**
+**Terminal 2, frontend:** (bölüm 1'deki `npm install` ve `.env` adımlarını yaptıysanız doğrudan `.env` ayarına geçin)
 
 ```bash
 cd frontend
-# .env dosyasında:  VITE_API_MODE=api
+npm install
+cp .env.example .env
+# .env dosyasında VITE_API_MODE=demo satırını VITE_API_MODE=api yapın
 npm run dev
 ```
+
+Çalıştığını görmek için `http://localhost:5173` sayfasında şu adresleri deneyin (bağlantılar açılmaz):
+
+| Adres | Beklenen sonuç |
+|---|---|
+| `https://www.turkiye.gov.tr/` | Normal görünüyor |
+| `https://tr.wikipedia.org/wiki/QR_kod` | Normal görünüyor |
+| `https://tr.wikipedia.org\wiki\QR_kod` | Şüpheli: aynı adres ters bölüyle yazılmış, gizleme sayılır |
+| `https://giris.ornekbank-dogrula.xyz/hesap` (uydurma) | Zararlı olabilir |
 
 Geliştirme sunucusu `/api` isteklerini `BACKEND_PROXY_TARGET` adresine (varsayılan `http://127.0.0.1:8000`) yönlendirir,
 bu yüzden CORS ayarı gerekmez. Üst çubuktaki etiket bağlantı durumunu gösterir:
@@ -145,7 +172,7 @@ dosyasındaki `QUISHING_CORS_ORIGINS` listesine arayüzün adresini ekleyin.
 | `backend/app/v15_predictor.py` | Üç bantlı karar ve ters bölü kuralı |
 
 Karar: puan ≥ 0,9157 → **zararlı**, 0,66 – 0,9157 → **şüpheli**, altı → **normal**. "Normal" güvenlik garantisi değildir.
-Model paketi `quishingv15/` klasöründedir; eğitim kodu (`train.py`, `data.py`) ve eğitim verisi henüz depoda yoktur.
+Modelin raporu ve teslim paketi `modeller/v15/` klasöründedir; eğitim kodu (`train.py`, `data.py`) ve eğitim verisi henüz depoda yoktur.
 
 `joblib` dosyaları açılırken kod çalıştırabilir. Yalnızca ekibin teslim ettiği, özeti doğrulanmış dosyaları kullanın.
 
@@ -213,14 +240,15 @@ Arayüz, modelin döndürmediği bir açıklamayı hiçbir zaman göstermez.
 - [ ] Üst çubukta "… hazır" yazısı görünüyor
 
 Yanıt yapısı değişirse yalnızca `backend/app/schemas.py`, `frontend/src/api/schemas.ts` ve gerekirse
-`frontend/src/api/analyzer.ts` içindeki `toAnalysisResult` fonksiyonu güncellenir. Sözleşme: `docs/API_SOZLESMESI.md`.
+`frontend/src/api/analyzer.ts` içindeki `toAnalysisResult` fonksiyonu güncellenir. Sözleşme: [docs/API_SOZLESMESI.md](docs/API_SOZLESMESI.md).
 
 ---
 
 ## 4. Deney sonuçları
 
 API modunda performans sayfası gerçek sonuçları gösterir: V11 – V15 karşılaştırması, beş test kümesi ve zaman testi,
-gerçek QR denemesi, 12 hedefin durumu ve literatür kıyası. Dosyayı yeniden üretmek için:
+gerçek QR denemesi, 12 hedefin durumu ve literatür kıyası. Kaynağı `modeller/v15/` içindeki sonuç tabloları ve çalışan
+modeldir. Dosyayı yeniden üretmek için:
 
 ```bash
 cd backend
@@ -235,7 +263,7 @@ Model performansı sayfası üç kaynaktan veri alabilir:
 2. **API modunda:** `GET /api/metrics`, yani `backend/metrics/experiment_results.json` dosyası.
 3. **Her iki modda:** sayfadaki "Sonuç dosyası yükle (JSON)" düğmesi.
 
-Dosya biçimi: `docs/API_SOZLESMESI.md`. Gerçek sonuçlarda `"is_demo": false` yazar.
+Dosya biçimi: [docs/API_SOZLESMESI.md](docs/API_SOZLESMESI.md). Gerçek sonuçlarda `"is_demo": false` yazar.
 Sayfa, raporlanan metrikleri karmaşıklık matrisinden yeniden hesaplar ve tutarsızlık varsa uyarı gösterir.
 
 ---
@@ -250,11 +278,13 @@ cd frontend && npm test
 npx playwright install chromium
 npm run test:e2e
 
-# Backend testleri
+# Backend testleri (sanal ortam etkinken)
 cd backend && pytest
 ```
 
-İstenen 10 test senaryosunun hangi dosyada olduğu ve 20 maddelik manuel test listesi: `docs/TEST_SENARYOLARI.md`.
+29 Aralık 2026 sonucu: backend 47, arayüz 109, uçtan uca 25 test geçti (1 test masaüstünde bilerek atlanır).
+
+İstenen 10 test senaryosunun hangi dosyada olduğu ve 20 maddelik manuel test listesi: [docs/TEST_SENARYOLARI.md](docs/TEST_SENARYOLARI.md).
 
 ---
 
@@ -321,7 +351,7 @@ FastAPI, pydantic, scikit-learn 1.6.1, joblib. Testler: Vitest, Testing Library,
 
 | Bölüm | Durum | Ne bekleniyor |
 |---|---|---|
-| Yeni çıkan oltalama | Yakalama %64,4 (hedef %85) | V16: alan adı popülerliği, marka benzerliği, platform bilgisi (`docs/V16_PLANI.md`) |
+| Yeni çıkan oltalama | Yakalama %64,4 (hedef %85) | V16: alan adı popülerliği, marka benzerliği, platform bilgisi ([docs/V16_PLANI.md](docs/V16_PLANI.md)) |
 | Marka kısa linkleri | 5 zararsız QR'ın 3'üne "zararlı" | V16 ve marka kısa link verisi |
 | Gerçek QR testi | 5 örnek | En az 200 zararsız gerçek QR |
 | Yeniden üretilebilirlik | Eğitim kodu ve verisi depoda yok | Öğrenci 2'den `train.py`, `data.py` ve veri tarifi |
@@ -329,3 +359,21 @@ FastAPI, pydantic, scikit-learn 1.6.1, joblib. Testler: Vitest, Testing Library,
 | Karar açıklaması | V15 tahmin başına açıklama döndürmüyor | Etkili karakter parçalarının API'ye eklenmesi |
 | Yayınlama | Yok | Sunum için yerel çalıştırma yeterli; istenirse Docker ve bir barındırma servisi eklenebilir |
 | Kullanıcı denemeleri | Manuel test listesi hazır, uygulanmadı | Katılımcılarla yapılacak denemeler için etik kurul onayı gerekebilir |
+
+---
+
+## 9. Veri kaynakları ve uyarı
+
+> **Uyarı:** `veri/` ve `backend/metrics/dis_kumeler/` içindeki CSV dosyalarında gerçek oltalama bağlantıları vardır.
+> Hiçbirini açmayın; yalnızca metin olarak kullanın.
+
+| Kaynak | Nerede kullanıldı |
+|---|---|
+| PhreshPhish, Phish360 | V15'in eğitimi ve iç testi (dosyaları depoda yok) |
+| Trad & Chehab 2025 (CC BY 4.0), PhiUSIIL / UCI #967 (CC BY 4.0) | Literatür kıyası |
+| Hyphen-14 Mobile QR Scanner Quishing Dataset 2026 (CC0) | Zaman testi |
+| Galadima 2025, Mendeley Data | QR görseli testi |
+| LegitPhish, OpenPhish, USOM, Tranco | İlk veri seti ve denetimler (`veri/`) |
+
+Bağlantılar ve lisans ayrıntıları: [`backend/metrics/dis_kumeler/KAYNAK.md`](backend/metrics/dis_kumeler/KAYNAK.md),
+[`veri/teslim/VERI_KAYNAKLARI_VE_ETIKETLEME.md`](veri/teslim/VERI_KAYNAKLARI_VE_ETIKETLEME.md).
