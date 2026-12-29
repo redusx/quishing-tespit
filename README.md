@@ -151,8 +151,10 @@ bu yüzden CORS ayarı gerekmez. Üst çubuktaki etiket bağlantı durumunu gös
 | API bağlı, model yüklenmedi | Backend çalışıyor, `models/` klasörü boş, dosya bozuk veya model açılamadı (fareyle üzerine gelince neden görünür) |
 | Model API'sine ulaşılamıyor | Backend kapalı veya adres yanlış |
 
-**Telefonla deneme:** `npm run dev -- --host` yerel ağdan erişim açar. Tarayıcılar canlı kamerayı yalnızca `https` veya
-`localhost` adresinde açtığı için telefonda "Kamerayla tara" bu yolla çalışmaz; "Dosya seç" ile fotoğraf yükleyin.
+**Telefonla deneme:** Backend açıkken `frontend/` içinde `npm run dev:telefon` çalıştırın ve aynı Wi-Fi'daki telefonda
+terminalde `Network:` satırında yazan `https://…:5173` adresini açın. Tarayıcılar canlı kamerayı yalnızca `https` veya
+`localhost` adresinde açtığı için bu komut kendinden imzalı bir sertifika kullanır; telefon ilk açılışta güvenlik uyarısı
+gösterir, kendi bilgisayarınızın adresi olduğunu kontrol edip devam edin. Yalnızca güvendiğiniz bir ağda kullanın.
 
 Arayüzü ayrı bir sunucuda yayınlarken `VITE_API_BASE_URL` değerine backend'in tam adresini yazın ve backend `.env`
 dosyasındaki `QUISHING_CORS_ORIGINS` listesine arayüzün adresini ekleyin.
