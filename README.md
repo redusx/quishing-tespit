@@ -7,7 +7,7 @@ model sunucusuna gönderilir ve modelin risk puanı ile kararı (normal, şüphe
 zaman açılmaz. Ayrı bir sayfada modelin test sonucu, diğer modellerle ve literatürle karşılaştırması vardır.
 
 > **Durum (29 Aralık 2026):** Çalışan model **KareKalkan** (teknik sürüm adı V15; karakter TF-IDF + doğrusal SVM, kalibre). Araştırma prototipidir;
-> 12 hedefin 4'ü karşılandı ve model paketi gerçek kullanıma hazır değil olarak işaretli.
+> model paketi gerçek kullanıma hazır değil olarak işaretli.
 >
 > | Test (çalışan V15, eşik 0,916) | Yakalama | Yanlış alarm |
 > |---|---:|---:|
