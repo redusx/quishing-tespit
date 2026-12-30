@@ -51,8 +51,7 @@ zaman açılmaz. Ayrı bir sayfada modelin test sonucu, diğer modellerle ve lit
 5. [Testler](#5-testler)
 6. [Mimari](#6-mimari)
 7. [Güvenlik ve doğruluk ilkeleri](#7-güvenlik-ve-doğruluk-ilkeleri)
-8. [Henüz tamamlanmamış bölümler](#8-henüz-tamamlanmamış-bölümler)
-9. [Veri kaynakları ve uyarı](#9-veri-kaynakları-ve-uyarı)
+8. [Veri kaynakları ve uyarı](#8-veri-kaynakları-ve-uyarı)
 
 ## Gereksinimler
 
@@ -349,22 +348,7 @@ FastAPI, pydantic, scikit-learn 1.6.1, joblib. Testler: Vitest, Testing Library,
 
 ---
 
-## 8. Henüz tamamlanmamış bölümler
-
-| Bölüm | Durum | Ne bekleniyor |
-|---|---|---|
-| Yeni çıkan oltalama | Yakalama %64,4 (hedef %85) | Gelecek çalışma: modele alan adı popülerliği, marka benzerliği ve platform bilgisi eklemek |
-| Marka kısa linkleri | 5 zararsız QR'ın 3'üne "zararlı" | Alan adı bilgisi ve marka kısa link verisi |
-| Gerçek QR testi | 5 örnek | En az 200 zararsız gerçek QR |
-| Yeniden üretilebilirlik | Eğitim kodu ve verisi depoda yok | Öğrenci 2'den `train.py`, `data.py` ve veri tarifi |
-| Algoritma karşılaştırması | Yalnızca literatür veri setlerinde yapıldı | Kendi eğitim verimizde LR / RF / XGBoost, çapraz doğrulama, istatistiksel test |
-| Karar açıklaması | V15 tahmin başına açıklama döndürmüyor | Etkili karakter parçalarının API'ye eklenmesi |
-| Yayınlama | Yok | Sunum için yerel çalıştırma yeterli; istenirse Docker ve bir barındırma servisi eklenebilir |
-| Kullanıcı denemeleri | Manuel test listesi hazır, uygulanmadı | Katılımcılarla yapılacak denemeler için etik kurul onayı gerekebilir |
-
----
-
-## 9. Veri kaynakları ve uyarı
+## 8. Veri kaynakları ve uyarı
 
 > **Uyarı:** `veri/` ve `backend/metrics/dis_kumeler/` içindeki CSV dosyalarında gerçek oltalama bağlantıları vardır.
 > Hiçbirini açmayın; yalnızca metin olarak kullanın.
